@@ -1,0 +1,41 @@
+export const RECIPE_CATEGORIES = [
+  '主食面点',
+  '家常热菜',
+  '清爽凉菜',
+  '汤羹',
+  '烘焙甜点',
+  '饮品其他',
+] as const
+
+export type RecipeCategory = (typeof RECIPE_CATEGORIES)[number]
+
+export interface Recipe {
+  id: string
+  number: string
+  title: string
+  category: RecipeCategory
+  description: string
+  image?: string
+  time: string
+  difficulty: '新手友好' | '简单易做' | '需要练习'
+  ingredients: string[]
+  steps: string[]
+  tips: string[]
+  source?: string
+  sourceLabel?: string
+  createdAt: string
+  builtIn?: boolean
+}
+
+export interface RecipeFormValues {
+  title: string
+  category: RecipeCategory
+  description: string
+  image: string
+  time: string
+  difficulty: Recipe['difficulty']
+  ingredients: string
+  steps: string
+  tips: string
+  source: string
+}
