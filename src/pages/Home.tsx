@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import {
   ArrowRight,
   BookHeart,
@@ -7,6 +7,8 @@ import {
   ChefHat,
   CookingPot,
   CupSoda,
+  Download,
+  FolderArchive,
   Heart,
   NotebookTabs,
   Plus,
@@ -14,17 +16,28 @@ import {
   Search,
   SearchX,
   Soup,
+  Upload,
   Wheat,
   X,
   type LucideIcon,
 } from 'lucide-react'
 import { Toaster, toast } from 'sonner'
-import { AddRecipeDialog } from '@/components/recipes/AddRecipeDialog'
+import { ConfirmDialog } from '@/components/recipes/ConfirmDialog'
 import { RecipeCard } from '@/components/recipes/RecipeCard'
 import { RecipeDetail } from '@/components/recipes/RecipeDetail'
+import { RecipeFormDialog } from '@/components/recipes/RecipeFormDialog'
 import { RecipeImage } from '@/components/recipes/RecipeImage'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { BUILT_IN_RECIPES } from '@/data/recipes'
 import { useLocalStorage } from '@/hooks/use-local-storage'
+import { createBackup, downloadBackup, parseBackup, type RecipeBackup } from '@/lib/backup'
 import { RECIPE_CATEGORIES, type Recipe, type RecipeCategory } from '@/types/recipe'
 import '../App.css'
 
@@ -41,17 +54,42 @@ const categoryIcons: Record<'全部菜谱' | RecipeCategory, LucideIcon> = {
 }
 
 export default function Home() {
-  const [customRecipes, setCustomRecipes] = useLocalStorage<Recipe[]>('zhiweiji:custom-recipes', [])
-  const [favoriteIds, setFavoriteIds] = useLocalStorage<string[]>('zhiweiji:favorites', ['buckwheat-mantou'])
+  const handleStorageError = useCallback(() => {
+    toast.error('浏览器存储空间不足，修改可能无法保存。建议先导出备份，再减少封面图片。')
+  }, [])
+
+  const [customRecipes, setCustomRecipes] = useLocalStorage<Recipe[]>('zhiweiji:custom-recipes', [], handleStorageError)
+  const [favoriteIds, setFavoriteIds] = useLocalStorage<string[]>('zhiweiji:favorites', ['buckwheat-mantou'], handleStorageError)
+  const [deletedBuiltInIds, setDeletedBuiltInIds] = useLocalStorage<string[]>('zhiweiji:deleted-builtins', [], handleStorageError)
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>('全部菜谱')
   const [query, setQuery] = useState('')
   const [favoritesOnly, setFavoritesOnly] = useState(false)
   const [selectedId, setSelectedId] = useState<string>()
   const [addOpen, setAddOpen] = useState(false)
+  const [editingRecipe, setEditingRecipe] = useState<Recipe>()
+  const [deleteTarget, setDeleteTarget] = useState<Recipe>()
+  const [pendingImport, setPendingImport] = useState<RecipeBackup>()
+  const importInputRef = useRef<HTMLInputElement>(null)
 
-  const recipes = useMemo(() => [...BUILT_IN_RECIPES, ...customRecipes], [customRecipes])
+  const recipes = useMemo(() => {
+    const customById = new Map(customRecipes.map((recipe) => [recipe.id, recipe]))
+    const builtInIds = new Set(BUILT_IN_RECIPES.map((recipe) => recipe.id))
+    const builtIns = BUILT_IN_RECIPES
+      .filter((recipe) => !deletedBuiltInIds.includes(recipe.id))
+      .map((recipe) => customById.get(recipe.id) ?? recipe)
+    const customOnly = customRecipes.filter((recipe) => !builtInIds.has(recipe.id))
+    return [...builtIns, ...customOnly]
+  }, [customRecipes, deletedBuiltInIds])
+
   const selectedRecipe = recipes.find((recipe) => recipe.id === selectedId)
-  const nextNumber = String(recipes.length + 1).padStart(3, '0')
+  const nextNumber = String(
+    Math.max(0, ...recipes.map((recipe) => Number.parseInt(recipe.number, 10) || 0)) + 1,
+  ).padStart(3, '0')
+
+  const featuredRecipe = useMemo(() => {
+    if (recipes.length === 0) return undefined
+    return [...recipes].sort((a, b) => (b.updatedAt ?? b.createdAt).localeCompare(a.updatedAt ?? a.createdAt))[0]
+  }, [recipes])
 
   const filteredRecipes = useMemo(() => {
     const keyword = query.trim().toLocaleLowerCase('zh-CN')
@@ -70,11 +108,68 @@ export default function Home() {
   }
 
   const saveRecipe = (recipe: Recipe) => {
-    setCustomRecipes((current) => [...current, recipe])
-    setFavoriteIds((current) => current.includes(recipe.id) ? current : [...current, recipe.id])
+    const isEditing = Boolean(editingRecipe)
+    setCustomRecipes((current) => {
+      const exists = current.some((item) => item.id === recipe.id)
+      return exists ? current.map((item) => (item.id === recipe.id ? recipe : item)) : [...current, recipe]
+    })
+    if (!isEditing) {
+      setFavoriteIds((current) => current.includes(recipe.id) ? current : [...current, recipe.id])
+    }
     setAddOpen(false)
+    setEditingRecipe(undefined)
     setSelectedId(recipe.id)
-    toast.success(`《${recipe.title}》已收藏`)
+    toast.success(isEditing ? `《${recipe.title}》已更新` : `《${recipe.title}》已收藏`)
+  }
+
+  const startEdit = (recipe: Recipe) => {
+    setSelectedId(undefined)
+    setEditingRecipe(recipe)
+  }
+
+  const confirmDelete = () => {
+    if (!deleteTarget) return
+    const { id, title } = deleteTarget
+    setCustomRecipes((current) => current.filter((recipe) => recipe.id !== id))
+    if (BUILT_IN_RECIPES.some((recipe) => recipe.id === id)) {
+      setDeletedBuiltInIds((current) => current.includes(id) ? current : [...current, id])
+    }
+    setFavoriteIds((current) => current.filter((item) => item !== id))
+    if (selectedId === id) setSelectedId(undefined)
+    if (editingRecipe?.id === id) setEditingRecipe(undefined)
+    setDeleteTarget(undefined)
+    toast.success(`《${title}》已删除`)
+  }
+
+  const handleExport = () => {
+    downloadBackup(createBackup(customRecipes, favoriteIds, deletedBuiltInIds))
+    toast.success('备份文件已开始下载')
+  }
+
+  const handleImportFile = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+
+    try {
+      const backup = parseBackup(await file.text())
+      setPendingImport(backup)
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : '备份文件读取失败')
+    }
+  }
+
+  const confirmImport = () => {
+    if (!pendingImport) return
+    setCustomRecipes(pendingImport.customRecipes)
+    setFavoriteIds(pendingImport.favoriteIds)
+    setDeletedBuiltInIds(pendingImport.deletedBuiltInIds)
+    setSelectedId(undefined)
+    setEditingRecipe(undefined)
+    setAddOpen(false)
+    resetFilters()
+    setPendingImport(undefined)
+    toast.success('备份已恢复')
   }
 
   const resetFilters = () => {
@@ -91,9 +186,9 @@ export default function Home() {
   return (
     <div className="app-shell">
       <header className="site-header">
-        <button type="button" className="brand" onClick={goHome} aria-label="知味集首页">
+        <button type="button" className="brand" onClick={goHome} aria-label="运气食谱首页">
           <span className="brand__mark"><BookHeart aria-hidden="true" /></span>
-          <span className="brand__text"><strong>知味集</strong><small>我的菜谱收藏</small></span>
+          <span className="brand__text"><strong>运气食谱</strong><small>我的菜谱收藏</small></span>
         </button>
         <div className="header-search">
           <Search aria-hidden="true" />
@@ -101,9 +196,29 @@ export default function Home() {
           <input id="recipe-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="搜索菜谱、食材…" />
           {query && <button type="button" onClick={() => setQuery('')} aria-label="清空搜索"><X aria-hidden="true" /></button>}
         </div>
-        <button type="button" className="button button--primary header-add" onClick={() => setAddOpen(true)} aria-label="添加菜谱">
-          <Plus aria-hidden="true" /><span>添加菜谱</span>
-        </button>
+        <div className="header-actions">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button type="button" className="button button--quiet header-backup" aria-label="备份与恢复">
+                <FolderArchive aria-hidden="true" /><span>备份</span>
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="backup-menu">
+              <DropdownMenuLabel>菜谱数据备份</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={handleExport}>
+                <Download aria-hidden="true" />导出备份（JSON）
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => importInputRef.current?.click()}>
+                <Upload aria-hidden="true" />导入备份文件…
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <button type="button" className="button button--primary header-add" onClick={() => setAddOpen(true)} aria-label="添加菜谱">
+            <Plus aria-hidden="true" /><span>添加菜谱</span>
+          </button>
+          <input ref={importInputRef} type="file" accept="application/json,.json" className="sr-only" onChange={handleImportFile} aria-label="选择备份文件" />
+        </div>
       </header>
 
       <main>
@@ -118,16 +233,32 @@ export default function Home() {
               <div><strong>{String(RECIPE_CATEGORIES.length).padStart(2, '0')}</strong><span>个分类</span></div>
             </div>
           </div>
-          <button type="button" className="hero__feature" onClick={() => setSelectedId(BUILT_IN_RECIPES[0].id)} aria-label="打开第一道收藏：细腻荞麦馒头">
-            <div className="hero__photo-wrap">
-              <RecipeImage src={BUILT_IN_RECIPES[0].image} alt="柔软细腻的荞麦馒头" className="hero__photo" />
-              <span className="hero__seal">NO.<br />001</span>
-            </div>
-            <div className="hero__feature-caption">
-              <span><small>第一道收藏</small><strong>细腻荞麦馒头</strong></span>
-              <ArrowRight aria-hidden="true" />
-            </div>
-          </button>
+          {featuredRecipe ? (
+            <button type="button" className="hero__feature" onClick={() => setSelectedId(featuredRecipe.id)} aria-label={`打开菜谱：${featuredRecipe.title}`}>
+              <div className="hero__photo-wrap">
+                <RecipeImage src={featuredRecipe.image} alt={featuredRecipe.title} className="hero__photo" />
+                <span className="hero__seal">NO.<br />{featuredRecipe.number}</span>
+              </div>
+              <div className="hero__feature-caption">
+                <span>
+                  <small>{featuredRecipe.updatedAt || !featuredRecipe.builtIn ? '最新收藏' : '第一道收藏'}</small>
+                  <strong>{featuredRecipe.title}</strong>
+                </span>
+                <ArrowRight aria-hidden="true" />
+              </div>
+            </button>
+          ) : (
+            <button type="button" className="hero__feature" onClick={() => setAddOpen(true)} aria-label="收藏第一道菜谱">
+              <div className="hero__photo-wrap hero__photo-wrap--empty">
+                <Plus aria-hidden="true" />
+                <span>厨房档案还是空的</span>
+              </div>
+              <div className="hero__feature-caption">
+                <span><small>从零开始</small><strong>收藏第一道菜谱</strong></span>
+                <ArrowRight aria-hidden="true" />
+              </div>
+            </button>
+          )}
         </section>
 
         <div className="library-layout">
@@ -201,8 +332,8 @@ export default function Home() {
       </main>
 
       <footer className="site-footer">
-        <span>知味集 · 味道有归处，做饭有底气</span>
-        <span>你的菜谱仅保存在当前浏览器</span>
+        <span>运气食谱 · 味道有归处，做饭有底气</span>
+        <span>菜谱保存在当前浏览器，可通过右上角「备份」导出存档</span>
       </footer>
 
       <RecipeDetail
@@ -210,8 +341,38 @@ export default function Home() {
         favorite={selectedId ? favoriteIds.includes(selectedId) : false}
         onOpenChange={(open) => { if (!open) setSelectedId(undefined) }}
         onToggleFavorite={() => { if (selectedId) toggleFavorite(selectedId) }}
+        onEdit={() => { if (selectedRecipe) startEdit(selectedRecipe) }}
+        onDelete={() => { if (selectedRecipe) setDeleteTarget(selectedRecipe) }}
       />
-      <AddRecipeDialog open={addOpen} nextNumber={nextNumber} onOpenChange={setAddOpen} onSave={saveRecipe} />
+      <RecipeFormDialog
+        open={addOpen || Boolean(editingRecipe)}
+        recipe={editingRecipe}
+        nextNumber={nextNumber}
+        onOpenChange={(open) => {
+          if (!open) {
+            setAddOpen(false)
+            setEditingRecipe(undefined)
+          }
+        }}
+        onSave={saveRecipe}
+      />
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="删除这道菜谱？"
+        description={deleteTarget ? `《${deleteTarget.title}》将从当前浏览器中移除，此操作无法撤销。如果担心误删，可以先导出备份。` : ''}
+        confirmLabel="确认删除"
+        danger
+        onOpenChange={(open) => { if (!open) setDeleteTarget(undefined) }}
+        onConfirm={confirmDelete}
+      />
+      <ConfirmDialog
+        open={Boolean(pendingImport)}
+        title="导入备份并覆盖当前数据？"
+        description={pendingImport ? `备份包含 ${pendingImport.customRecipes.length} 道自行收藏的菜谱和 ${pendingImport.favoriteIds.length} 条收藏记录，导入后会替换当前浏览器中的数据，建议先导出当前数据。` : ''}
+        confirmLabel="确认导入"
+        onOpenChange={(open) => { if (!open) setPendingImport(undefined) }}
+        onConfirm={confirmImport}
+      />
       <Toaster position="bottom-center" closeButton toastOptions={{ className: 'app-toast' }} />
     </div>
   )

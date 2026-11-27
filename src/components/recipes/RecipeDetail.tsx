@@ -1,4 +1,4 @@
-import { Clock3, ExternalLink, Heart, Lightbulb, ListChecks, Sparkles } from 'lucide-react'
+import { Clock3, ExternalLink, Heart, Lightbulb, ListChecks, Pencil, Sparkles, Trash2 } from 'lucide-react'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import type { Recipe } from '@/types/recipe'
 import { RecipeImage } from './RecipeImage'
@@ -8,9 +8,11 @@ interface RecipeDetailProps {
   favorite: boolean
   onOpenChange: (open: boolean) => void
   onToggleFavorite: () => void
+  onEdit: () => void
+  onDelete: () => void
 }
 
-export function RecipeDetail({ recipe, favorite, onOpenChange, onToggleFavorite }: RecipeDetailProps) {
+export function RecipeDetail({ recipe, favorite, onOpenChange, onToggleFavorite, onEdit, onDelete }: RecipeDetailProps) {
   if (!recipe) return null
 
   return (
@@ -27,15 +29,23 @@ export function RecipeDetail({ recipe, favorite, onOpenChange, onToggleFavorite 
               <span><Sparkles aria-hidden="true" />{recipe.difficulty}</span>
               <span><ListChecks aria-hidden="true" />{recipe.ingredients.length} 种食材</span>
             </div>
-            <button
-              type="button"
-              className={`detail-favorite ${favorite ? 'is-favorite' : ''}`}
-              onClick={onToggleFavorite}
-              aria-pressed={favorite}
-            >
-              <Heart aria-hidden="true" fill={favorite ? 'currentColor' : 'none'} />
-              {favorite ? '已收藏这道菜谱' : '收藏这道菜谱'}
-            </button>
+            <div className="recipe-detail__actions">
+              <button
+                type="button"
+                className={`detail-favorite ${favorite ? 'is-favorite' : ''}`}
+                onClick={onToggleFavorite}
+                aria-pressed={favorite}
+              >
+                <Heart aria-hidden="true" fill={favorite ? 'currentColor' : 'none'} />
+                {favorite ? '已收藏这道菜谱' : '收藏这道菜谱'}
+              </button>
+              <button type="button" className="detail-action" onClick={onEdit}>
+                <Pencil aria-hidden="true" />编辑
+              </button>
+              <button type="button" className="detail-action detail-action--danger" onClick={onDelete}>
+                <Trash2 aria-hidden="true" />删除
+              </button>
+            </div>
           </div>
         </div>
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-export function useLocalStorage<T>(key: string, initialValue: T) {
+export function useLocalStorage<T>(key: string, initialValue: T, onError?: (error: unknown) => void) {
   const [value, setValue] = useState<T>(() => {
     try {
       const saved = window.localStorage.getItem(key)
@@ -13,10 +13,10 @@ export function useLocalStorage<T>(key: string, initialValue: T) {
   useEffect(() => {
     try {
       window.localStorage.setItem(key, JSON.stringify(value))
-    } catch {
-      // The app remains usable when storage is full or unavailable.
+    } catch (error) {
+      onError?.(error)
     }
-  }, [key, value])
+  }, [key, value, onError])
 
   return [value, setValue] as const
 }

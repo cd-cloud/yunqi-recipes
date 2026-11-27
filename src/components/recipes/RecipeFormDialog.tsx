@@ -1,11 +1,14 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { useForm } from 'react-hook-form'
-import { BookOpen } from 'lucide-react'
+import { BookOpen, ImagePlus, Pencil, X } from 'lucide-react'
+import { toast } from 'sonner'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { compressRecipeImage } from '@/lib/image'
 import { RECIPE_CATEGORIES, type Recipe, type RecipeFormValues } from '@/types/recipe'
 
-interface AddRecipeDialogProps {
+interface RecipeFormDialogProps {
   open: boolean
+  recipe?: Recipe
   nextNumber: string
   onOpenChange: (open: boolean) => void
   onSave: (recipe: Recipe) => void
@@ -25,9 +28,10 @@ const defaultValues: RecipeFormValues = {
 }
 
 function optionalUrl(value: string) {
-  if (!value.trim()) return true
+  const trimmed = value.trim()
+  if (!trimmed || trimmed.startsWith('data:image/')) return true
   try {
-    const url = new URL(value)
+    const url = new URL(trimmed)
     return url.protocol === 'http:' || url.protocol === 'https:' || '请输入以 http:// 或 https:// 开头的链接'
   } catch {
     return '请输入有效的网页链接，或留空'
@@ -38,17 +42,54 @@ function lines(value: string) {
   return value.split('\n').map((line) => line.trim()).filter(Boolean)
 }
 
-export function AddRecipeDialog({ open, nextNumber, onOpenChange, onSave }: AddRecipeDialogProps) {
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<RecipeFormValues>({ defaultValues })
+function toFormValues(recipe: Recipe): RecipeFormValues {
+  return {
+    title: recipe.title,
+    category: recipe.category,
+    description: recipe.description,
+    image: recipe.image ?? '',
+    time: recipe.time,
+    difficulty: recipe.difficulty,
+    ingredients: recipe.ingredients.join('\n'),
+    steps: recipe.steps.join('\n'),
+    tips: recipe.tips.join('\n'),
+    source: recipe.source ?? '',
+  }
+}
+
+export function RecipeFormDialog({ open, recipe, nextNumber, onOpenChange, onSave }: RecipeFormDialogProps) {
+  const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm<RecipeFormValues>({ defaultValues })
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [uploading, setUploading] = useState(false)
+  const imageValue = watch('image')
+  const isEditing = Boolean(recipe)
 
   useEffect(() => {
-    if (open) reset(defaultValues)
-  }, [open, reset])
+    if (open) reset(recipe ? toFormValues(recipe) : defaultValues)
+  }, [open, recipe, reset])
+
+  const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+
+    setUploading(true)
+    try {
+      const dataUrl = await compressRecipeImage(file)
+      setValue('image', dataUrl, { shouldValidate: true, shouldDirty: true })
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : '图片处理失败，请换一张试试')
+    } finally {
+      setUploading(false)
+    }
+  }
 
   const submit = (values: RecipeFormValues) => {
-    const recipe: Recipe = {
-      id: `recipe-${globalThis.crypto.randomUUID()}`,
-      number: nextNumber,
+    const now = new Date().toISOString()
+    const source = values.source.trim() || undefined
+    const saved: Recipe = {
+      id: recipe?.id ?? `recipe-${globalThis.crypto.randomUUID()}`,
+      number: recipe?.number ?? nextNumber,
       title: values.title.trim(),
       category: values.category,
       description: values.description.trim(),
@@ -58,21 +99,27 @@ export function AddRecipeDialog({ open, nextNumber, onOpenChange, onSave }: AddR
       ingredients: lines(values.ingredients),
       steps: lines(values.steps),
       tips: lines(values.tips),
-      source: values.source.trim() || undefined,
-      sourceLabel: values.source.trim() ? '查看这道菜谱的来源' : undefined,
-      createdAt: new Date().toISOString(),
+      source,
+      sourceLabel: source
+        ? (recipe && recipe.source === source && recipe.sourceLabel ? recipe.sourceLabel : '查看这道菜谱的来源')
+        : undefined,
+      createdAt: recipe?.createdAt ?? now,
+      updatedAt: recipe ? now : undefined,
+      builtIn: recipe?.builtIn,
     }
-    onSave(recipe)
+    onSave(saved)
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="add-dialog">
         <DialogHeader className="add-dialog__header">
-          <div className="add-dialog__icon"><BookOpen aria-hidden="true" /></div>
+          <div className="add-dialog__icon">{isEditing ? <Pencil aria-hidden="true" /> : <BookOpen aria-hidden="true" />}</div>
           <div>
-            <DialogTitle>收藏一道新菜谱</DialogTitle>
-            <DialogDescription>厨房档案 · NO. {nextNumber}，把做法和心得一起留下。</DialogDescription>
+            <DialogTitle>{isEditing ? '编辑菜谱' : '收藏一道新菜谱'}</DialogTitle>
+            <DialogDescription>
+              {isEditing ? `厨房档案 · NO. ${recipe?.number}，把这次下厨的新心得补进去。` : `厨房档案 · NO. ${nextNumber}，把做法和心得一起留下。`}
+            </DialogDescription>
           </div>
         </DialogHeader>
 
@@ -102,10 +149,25 @@ export function AddRecipeDialog({ open, nextNumber, onOpenChange, onSave }: AddR
               <option value="需要练习">需要练习</option>
             </select>
           </div>
-          <div className="form-field">
-            <label htmlFor="recipe-image">封面图片链接 <span>选填</span></label>
-            <input id="recipe-image" type="url" {...register('image', { validate: optionalUrl })} placeholder="https://…" aria-invalid={!!errors.image} />
+
+          <div className="form-field form-field--full">
+            <label htmlFor="recipe-image">封面图片 <span>选填，可填链接或上传本地图片（自动压缩）</span></label>
+            <div className="image-input-row">
+              <input id="recipe-image" type="text" {...register('image', { validate: optionalUrl })} placeholder="https://…" aria-invalid={!!errors.image} />
+              <input ref={fileInputRef} type="file" accept="image/*" className="sr-only" onChange={handleFileChange} aria-label="选择本地封面图片" />
+              <button type="button" className="button button--quiet image-upload-button" onClick={() => fileInputRef.current?.click()} disabled={uploading}>
+                <ImagePlus aria-hidden="true" /><span>{uploading ? '处理中…' : '本地图片'}</span>
+              </button>
+            </div>
             {errors.image && <p className="form-error">{errors.image.message}</p>}
+            {imageValue.trim() && !errors.image && (
+              <div className="image-preview">
+                <img src={imageValue} alt="封面预览" />
+                <button type="button" className="image-preview__remove" onClick={() => setValue('image', '', { shouldValidate: true })} aria-label="移除封面图片">
+                  <X aria-hidden="true" />
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="form-field form-field--full">
@@ -139,7 +201,7 @@ export function AddRecipeDialog({ open, nextNumber, onOpenChange, onSave }: AddR
 
           <div className="recipe-form__actions">
             <button type="button" className="button button--quiet" onClick={() => onOpenChange(false)}>取消</button>
-            <button type="submit" className="button button--primary">保存到我的菜谱</button>
+            <button type="submit" className="button button--primary" disabled={uploading}>{isEditing ? '保存修改' : '保存到我的菜谱'}</button>
           </div>
         </form>
       </DialogContent>

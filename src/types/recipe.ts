@@ -24,6 +24,7 @@ export interface Recipe {
   source?: string
   sourceLabel?: string
   createdAt: string
+  updatedAt?: string
   builtIn?: boolean
 }
 
