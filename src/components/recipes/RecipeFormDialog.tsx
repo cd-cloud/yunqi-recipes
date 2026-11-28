@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form'
 import { BookOpen, ImagePlus, Pencil, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { isSafeHttpUrl, isSafeImageUrl } from '@/lib/backup'
 import { compressRecipeImage } from '@/lib/image'
 import { RECIPE_CATEGORIES, type Recipe, type RecipeFormValues } from '@/types/recipe'
 
@@ -27,15 +28,14 @@ const defaultValues: RecipeFormValues = {
   source: '',
 }
 
-function optionalUrl(value: string) {
-  const trimmed = value.trim()
-  if (!trimmed || trimmed.startsWith('data:image/')) return true
-  try {
-    const url = new URL(trimmed)
-    return url.protocol === 'http:' || url.protocol === 'https:' || '请输入以 http:// 或 https:// 开头的链接'
-  } catch {
-    return '请输入有效的网页链接，或留空'
-  }
+function validateImageUrl(value: string) {
+  if (!value.trim()) return true
+  return isSafeImageUrl(value) || '请输入以 http:// 或 https:// 开头的图片链接，或直接上传本地图片'
+}
+
+function validateSourceUrl(value: string) {
+  if (!value.trim()) return true
+  return isSafeHttpUrl(value) || '请输入以 http:// 或 https:// 开头的网页链接，或留空'
 }
 
 function lines(value: string) {
@@ -63,6 +63,8 @@ export function RecipeFormDialog({ open, recipe, nextNumber, onOpenChange, onSav
   const [uploading, setUploading] = useState(false)
   const imageValue = watch('image')
   const isEditing = Boolean(recipe)
+  const isUploadedDataUrl = imageValue.trim().startsWith('data:image/')
+  const isBuiltInImage = imageValue.trim().startsWith('./') || imageValue.trim().startsWith('/')
 
   useEffect(() => {
     if (open) reset(recipe ? toFormValues(recipe) : defaultValues)
@@ -130,35 +132,57 @@ export function RecipeFormDialog({ open, recipe, nextNumber, onOpenChange, onSav
             {errors.title && <p className="form-error">{errors.title.message}</p>}
           </div>
 
-          <div className="form-field">
-            <label htmlFor="recipe-category">分类</label>
-            <select id="recipe-category" {...register('category')}>
-              {RECIPE_CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}
-            </select>
-          </div>
-          <div className="form-field">
-            <label htmlFor="recipe-time">预计用时 <span>必填</span></label>
-            <input id="recipe-time" {...register('time', { required: '请填写大约需要的时间' })} placeholder="例如：40 分钟" aria-invalid={!!errors.time} />
-            {errors.time && <p className="form-error">{errors.time.message}</p>}
-          </div>
-          <div className="form-field">
-            <label htmlFor="recipe-difficulty">制作难度</label>
-            <select id="recipe-difficulty" {...register('difficulty')}>
-              <option value="新手友好">新手友好</option>
-              <option value="简单易做">简单易做</option>
-              <option value="需要练习">需要练习</option>
-            </select>
+          <div className="form-row-3 form-field--full">
+            <div className="form-field">
+              <label htmlFor="recipe-category">分类</label>
+              <select id="recipe-category" {...register('category')}>
+                {RECIPE_CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}
+              </select>
+            </div>
+            <div className="form-field">
+              <label htmlFor="recipe-time">预计用时 <span>必填</span></label>
+              <input id="recipe-time" {...register('time', { required: '请填写大约需要的时间' })} placeholder="例如：40 分钟" aria-invalid={!!errors.time} />
+              {errors.time && <p className="form-error">{errors.time.message}</p>}
+            </div>
+            <div className="form-field">
+              <label htmlFor="recipe-difficulty">制作难度</label>
+              <select id="recipe-difficulty" {...register('difficulty')}>
+                <option value="新手友好">新手友好</option>
+                <option value="简单易做">简单易做</option>
+                <option value="需要练习">需要练习</option>
+              </select>
+            </div>
           </div>
 
           <div className="form-field form-field--full">
-            <label htmlFor="recipe-image">封面图片 <span>选填，可填链接或上传本地图片（自动压缩）</span></label>
-            <div className="image-input-row">
-              <input id="recipe-image" type="text" {...register('image', { validate: optionalUrl })} placeholder="https://…" aria-invalid={!!errors.image} />
-              <input ref={fileInputRef} type="file" accept="image/*" className="sr-only" onChange={handleFileChange} aria-label="选择本地封面图片" />
-              <button type="button" className="button button--quiet image-upload-button" onClick={() => fileInputRef.current?.click()} disabled={uploading}>
-                <ImagePlus aria-hidden="true" /><span>{uploading ? '处理中…' : '本地图片'}</span>
-              </button>
-            </div>
+            <label htmlFor="recipe-image">封面图片 <span>选填，支持网络链接或上传本地图片</span></label>
+            <input ref={fileInputRef} type="file" accept="image/*" className="sr-only" onChange={handleFileChange} aria-label="选择本地封面图片" />
+            {isUploadedDataUrl ? (
+              <div className="image-uploaded-bar">
+                <span>已上传本地压缩封面</span>
+                <div className="image-uploaded-bar__actions">
+                  <button type="button" className="button button--quiet image-upload-button" onClick={() => fileInputRef.current?.click()} disabled={uploading}>
+                    <ImagePlus aria-hidden="true" /><span>{uploading ? '处理中…' : '更换图片'}</span>
+                  </button>
+                  <button type="button" className="button button--quiet image-upload-button" onClick={() => setValue('image', '', { shouldValidate: true })}>
+                    <X aria-hidden="true" /><span>改填链接</span>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="image-input-row">
+                <input
+                  id="recipe-image"
+                  type="text"
+                  {...register('image', { validate: validateImageUrl })}
+                  placeholder={isBuiltInImage ? '当前使用内置封面图' : 'https://…'}
+                  aria-invalid={!!errors.image}
+                />
+                <button type="button" className="button button--quiet image-upload-button" onClick={() => fileInputRef.current?.click()} disabled={uploading}>
+                  <ImagePlus aria-hidden="true" /><span>{uploading ? '处理中…' : '本地图片'}</span>
+                </button>
+              </div>
+            )}
             {errors.image && <p className="form-error">{errors.image.message}</p>}
             {imageValue.trim() && !errors.image && (
               <div className="image-preview">
@@ -177,7 +201,7 @@ export function RecipeFormDialog({ open, recipe, nextNumber, onOpenChange, onSav
           </div>
 
           <div className="form-field form-field--full">
-            <label htmlFor="recipe-ingredients">食材清单 <span>每行一种，用“｜”分隔名称和用量</span></label>
+            <label htmlFor="recipe-ingredients">食材清单 <span>每行一种，可用 ｜、| 或 ： 分隔名称和用量</span></label>
             <textarea id="recipe-ingredients" rows={5} {...register('ingredients', { required: '请至少填写一种食材', validate: (value) => lines(value).length > 0 || '请至少填写一种食材' })} placeholder={'中筋面粉｜200 克\n温水｜120 克'} aria-invalid={!!errors.ingredients} />
             {errors.ingredients && <p className="form-error">{errors.ingredients.message}</p>}
           </div>
@@ -195,7 +219,7 @@ export function RecipeFormDialog({ open, recipe, nextNumber, onOpenChange, onSav
 
           <div className="form-field form-field--full">
             <label htmlFor="recipe-source">来源链接 <span>选填</span></label>
-            <input id="recipe-source" type="url" {...register('source', { validate: optionalUrl })} placeholder="原视频或菜谱网页链接" aria-invalid={!!errors.source} />
+            <input id="recipe-source" type="url" {...register('source', { validate: validateSourceUrl })} placeholder="原视频或菜谱网页链接" aria-invalid={!!errors.source} />
             {errors.source && <p className="form-error">{errors.source.message}</p>}
           </div>
 

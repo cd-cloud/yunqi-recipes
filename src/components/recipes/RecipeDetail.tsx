@@ -1,5 +1,23 @@
-import { Clock3, ExternalLink, Heart, Lightbulb, ListChecks, Pencil, Sparkles, Trash2 } from 'lucide-react'
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { useState } from 'react'
+import {
+  Check,
+  Clock3,
+  ExternalLink,
+  Heart,
+  Lightbulb,
+  Link2,
+  ListChecks,
+  Pencil,
+  RotateCcw,
+  Sparkles,
+  Sun,
+  Trash2,
+  X,
+} from 'lucide-react'
+import { toast } from 'sonner'
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
+import { useWakeLock } from '@/hooks/use-wake-lock'
+import { parseIngredient, scaleIngredientAmount } from '@/lib/ingredient'
 import type { Recipe } from '@/types/recipe'
 import { RecipeImage } from './RecipeImage'
 
@@ -12,14 +30,78 @@ interface RecipeDetailProps {
   onDelete: () => void
 }
 
+const SCALE_OPTIONS = [0.5, 1, 1.5, 2] as const
+
 export function RecipeDetail({ recipe, favorite, onOpenChange, onToggleFavorite, onEdit, onDelete }: RecipeDetailProps) {
+  const [checkedIngredients, setCheckedIngredients] = useState<number[]>([])
+  const [completedSteps, setCompletedSteps] = useState<number[]>([])
+  const [scale, setScale] = useState<number>(1)
+  const { supported: wakeLockSupported, active: wakeLockActive, toggle: toggleWakeLock } = useWakeLock()
+
   if (!recipe) return null
+
+  const toggleIngredient = (index: number) => {
+    setCheckedIngredients((current) => (current.includes(index) ? current.filter((item) => item !== index) : [...current, index]))
+  }
+
+  const toggleStep = (index: number) => {
+    setCompletedSteps((current) => (current.includes(index) ? current.filter((item) => item !== index) : [...current, index]))
+  }
+
+  const handleToggleWakeLock = async () => {
+    const enabled = await toggleWakeLock()
+    if (enabled) {
+      toast.success('已开启做饭常亮，屏幕不会自动熄灭')
+    } else if (wakeLockActive) {
+      toast.success('已关闭屏幕常亮')
+    } else {
+      toast.error('当前浏览器不支持或未允许屏幕常亮')
+    }
+  }
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href)
+      toast.success('已复制这道菜谱的链接')
+    } catch {
+      toast.error('复制失败，请直接复制浏览器地址栏链接')
+    }
+  }
+
+  const hasProgress = checkedIngredients.length > 0 || completedSteps.length > 0
 
   return (
     <Dialog open onOpenChange={onOpenChange}>
-      <DialogContent className="recipe-dialog" showCloseButton>
+      <DialogContent className="recipe-dialog" showCloseButton={false}>
+        <div className="recipe-dialog__sticky-bar">
+          <span className="recipe-dialog__sticky-title">NO. {recipe.number} · {recipe.title}</span>
+          <div className="recipe-dialog__sticky-actions">
+            {wakeLockSupported && (
+              <button
+                type="button"
+                className={`sticky-pill ${wakeLockActive ? 'is-active' : ''}`}
+                onClick={handleToggleWakeLock}
+                aria-pressed={wakeLockActive}
+                title="做饭时保持屏幕常亮"
+              >
+                <Sun aria-hidden="true" />
+                <span>{wakeLockActive ? '已常亮' : '常亮'}</span>
+              </button>
+            )}
+            <button type="button" className="sticky-pill" onClick={handleCopyLink} title="复制菜谱链接">
+              <Link2 aria-hidden="true" />
+              <span>分享</span>
+            </button>
+            <DialogClose asChild>
+              <button type="button" className="recipe-dialog__close" aria-label="关闭菜谱详情">
+                <X aria-hidden="true" />
+              </button>
+            </DialogClose>
+          </div>
+        </div>
+
         <div className="recipe-detail__hero">
-          <RecipeImage src={recipe.image} alt={recipe.title} className="recipe-detail__image" />
+          <RecipeImage src={recipe.image} alt={recipe.title} className="recipe-detail__image" priority />
           <div className="recipe-detail__intro">
             <span className="recipe-detail__number">厨房档案 · NO. {recipe.number}</span>
             <DialogTitle className="recipe-detail__title">{recipe.title}</DialogTitle>
@@ -51,17 +133,44 @@ export function RecipeDetail({ recipe, favorite, onOpenChange, onToggleFavorite,
 
         <div className="recipe-detail__content">
           <section className="ingredients-section" aria-labelledby="ingredients-title">
-            <div className="detail-section-heading">
-              <span>先备好这些</span>
-              <h3 id="ingredients-title">食材清单</h3>
+            <div className="detail-section-header">
+              <div className="detail-section-heading">
+                <span>先备好这些（点击勾选）</span>
+                <h3 id="ingredients-title">食材清单</h3>
+              </div>
+              <div className="scale-switcher" role="group" aria-label="份量倍数换算">
+                {SCALE_OPTIONS.map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    className={scale === option ? 'is-active' : ''}
+                    onClick={() => setScale(option)}
+                    aria-pressed={scale === option}
+                  >
+                    {option}x
+                  </button>
+                ))}
+              </div>
             </div>
             <ul className="ingredient-list">
-              {recipe.ingredients.map((ingredient) => {
-                const [name, amount] = ingredient.split('｜')
+              {recipe.ingredients.map((ingredient, index) => {
+                const { name, amount } = parseIngredient(ingredient)
+                const checked = checkedIngredients.includes(index)
+                const displayAmount = amount ? scaleIngredientAmount(amount, scale) : undefined
                 return (
-                  <li key={ingredient}>
-                    <span>{name}</span>
-                    {amount && <strong>{amount}</strong>}
+                  <li key={`${index}-${ingredient}`}>
+                    <button
+                      type="button"
+                      className={`ingredient-item ${checked ? 'is-checked' : ''}`}
+                      onClick={() => toggleIngredient(index)}
+                      aria-pressed={checked}
+                    >
+                      <span className="ingredient-item__check" aria-hidden="true">
+                        {checked && <Check />}
+                      </span>
+                      <span className="ingredient-item__name">{name}</span>
+                      {displayAmount && <strong>{displayAmount}</strong>}
+                    </button>
                   </li>
                 )
               })}
@@ -69,17 +178,43 @@ export function RecipeDetail({ recipe, favorite, onOpenChange, onToggleFavorite,
           </section>
 
           <section className="steps-section" aria-labelledby="steps-title">
-            <div className="detail-section-heading">
-              <span>跟着做就好</span>
-              <h3 id="steps-title">制作步骤</h3>
+            <div className="detail-section-header">
+              <div className="detail-section-heading">
+                <span>跟着做就好（点击标记已完成）</span>
+                <h3 id="steps-title">制作步骤</h3>
+              </div>
+              {hasProgress && (
+                <button
+                  type="button"
+                  className="reset-progress-button"
+                  onClick={() => {
+                    setCheckedIngredients([])
+                    setCompletedSteps([])
+                  }}
+                >
+                  <RotateCcw aria-hidden="true" />重置进度
+                </button>
+              )}
             </div>
             <ol className="step-list">
-              {recipe.steps.map((step, index) => (
-                <li key={step}>
-                  <span className="step-list__index">{String(index + 1).padStart(2, '0')}</span>
-                  <p>{step}</p>
-                </li>
-              ))}
+              {recipe.steps.map((step, index) => {
+                const done = completedSteps.includes(index)
+                return (
+                  <li key={`${index}-${step}`}>
+                    <button
+                      type="button"
+                      className={`step-item ${done ? 'is-done' : ''}`}
+                      onClick={() => toggleStep(index)}
+                      aria-pressed={done}
+                    >
+                      <span className="step-list__index">
+                        {done ? <Check aria-hidden="true" /> : String(index + 1).padStart(2, '0')}
+                      </span>
+                      <p>{step}</p>
+                    </button>
+                  </li>
+                )
+              })}
             </ol>
           </section>
         </div>
@@ -91,7 +226,7 @@ export function RecipeDetail({ recipe, favorite, onOpenChange, onToggleFavorite,
               <h3 id="tips-title">厨房里的关键提醒</h3>
             </div>
             <ul>
-              {recipe.tips.map((tip) => <li key={tip}>{tip}</li>)}
+              {recipe.tips.map((tip, index) => <li key={`${index}-${tip}`}>{tip}</li>)}
             </ul>
           </section>
         )}

@@ -13,9 +13,7 @@ export function RecipeCard({ recipe, favorite, onOpen, onToggleFavorite }: Recip
   return (
     <article className="recipe-card">
       <div className="recipe-card__media">
-        <button type="button" className="recipe-card__image-button" onClick={onOpen} aria-label={`打开${recipe.title}菜谱`}>
-          <RecipeImage src={recipe.image} alt={recipe.title} className="recipe-card__image" />
-        </button>
+        <RecipeImage src={recipe.image} alt={recipe.title} className="recipe-card__image" />
         <span className="recipe-card__number">NO. {recipe.number}</span>
         <button
           type="button"
@@ -32,7 +30,7 @@ export function RecipeCard({ recipe, favorite, onOpen, onToggleFavorite }: Recip
           <span>{recipe.category}</span>
           <span><Sparkles aria-hidden="true" />{recipe.difficulty}</span>
         </div>
-        <button type="button" className="recipe-card__title" onClick={onOpen}>
+        <button type="button" className="recipe-card__title recipe-card__stretched" onClick={onOpen}>
           <h3>{recipe.title}</h3>
           <ArrowUpRight aria-hidden="true" />
         </button>

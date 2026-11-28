@@ -13,6 +13,25 @@ export interface RecipeBackup {
 
 const DIFFICULTIES: Recipe['difficulty'][] = ['新手友好', '简单易做', '需要练习']
 
+export function isSafeHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value.trim())
+    return url.protocol === 'http:' || url.protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
+export function isSafeImageUrl(value: string): boolean {
+  const trimmed = value.trim()
+  if (!trimmed) return true
+  if (trimmed.startsWith('data:image/')) return true
+  if (trimmed.startsWith('./') || trimmed.startsWith('/')) {
+    return !trimmed.startsWith('//')
+  }
+  return isSafeHttpUrl(trimmed)
+}
+
 function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === 'string')
 }
@@ -22,19 +41,21 @@ function isRecipe(value: unknown): value is Recipe {
   const recipe = value as Partial<Recipe>
   return (
     typeof recipe.id === 'string' &&
+    recipe.id.trim().length > 0 &&
     typeof recipe.number === 'string' &&
     typeof recipe.title === 'string' &&
     RECIPE_CATEGORIES.includes(recipe.category as RecipeCategory) &&
     typeof recipe.description === 'string' &&
-    (recipe.image === undefined || typeof recipe.image === 'string') &&
+    (recipe.image === undefined || (typeof recipe.image === 'string' && isSafeImageUrl(recipe.image))) &&
     typeof recipe.time === 'string' &&
     DIFFICULTIES.includes(recipe.difficulty as Recipe['difficulty']) &&
     isStringArray(recipe.ingredients) &&
     isStringArray(recipe.steps) &&
     isStringArray(recipe.tips) &&
-    (recipe.source === undefined || typeof recipe.source === 'string') &&
+    (recipe.source === undefined || (typeof recipe.source === 'string' && isSafeHttpUrl(recipe.source))) &&
     (recipe.sourceLabel === undefined || typeof recipe.sourceLabel === 'string') &&
-    typeof recipe.createdAt === 'string'
+    typeof recipe.createdAt === 'string' &&
+    (recipe.updatedAt === undefined || typeof recipe.updatedAt === 'string')
   )
 }
 
@@ -80,18 +101,26 @@ export function parseBackup(raw: string): RecipeBackup {
 
   const candidate = data as Partial<RecipeBackup>
   if (!Array.isArray(candidate.customRecipes) || !candidate.customRecipes.every(isRecipe)) {
-    throw new Error('备份文件中的菜谱数据格式不正确')
+    throw new Error('备份文件中的菜谱数据格式不正确，或包含不安全的链接')
   }
   if (!isStringArray(candidate.favoriteIds)) {
     throw new Error('备份文件中的收藏数据格式不正确')
   }
 
+  const dedupedRecipes = Array.from(
+    new Map(candidate.customRecipes.map((recipe) => [recipe.id, recipe])).values(),
+  )
+  const dedupedFavorites = Array.from(new Set(candidate.favoriteIds))
+  const dedupedDeleted = isStringArray(candidate.deletedBuiltInIds)
+    ? Array.from(new Set(candidate.deletedBuiltInIds))
+    : []
+
   return {
     app: BACKUP_APP_ID,
     version: 1,
     exportedAt: typeof candidate.exportedAt === 'string' ? candidate.exportedAt : '',
-    customRecipes: candidate.customRecipes,
-    favoriteIds: candidate.favoriteIds,
-    deletedBuiltInIds: isStringArray(candidate.deletedBuiltInIds) ? candidate.deletedBuiltInIds : [],
+    customRecipes: dedupedRecipes,
+    favoriteIds: dedupedFavorites,
+    deletedBuiltInIds: dedupedDeleted,
   }
 }

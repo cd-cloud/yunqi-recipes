@@ -74,7 +74,7 @@ export const BUILT_IN_RECIPES: Recipe[] = [
       '干酵母用普通低糖酵母即可；发酵看体积（1.2～1.5 倍）和按压回弹状态，不要只死记时间。',
       '不同空气炸锅火力有差异，温度不宜过高，最后几分钟随时观察上色情况调整。',
     ],
-    source: 'https://www.xiaohongshu.com/explore/68d8fc8c0000000012014f9c?xsec_token=CBSMh0DHCEKHiPXuzu3gM2gcdHpNEn2lzoFumwfeVPmvs=&xsec_source=app_share',
+    source: 'https://www.xiaohongshu.com/explore/68d8fc8c0000000012014f9c',
     sourceLabel: '梅酱没跑 · 小红书原视频',
     createdAt: '2026-11-28T09:45:00.000Z',
     builtIn: true,

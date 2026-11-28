@@ -5,9 +5,10 @@ interface RecipeImageProps {
   src?: string
   alt: string
   className?: string
+  priority?: boolean
 }
 
-export function RecipeImage({ src, alt, className = '' }: RecipeImageProps) {
+export function RecipeImage({ src, alt, className = '', priority = false }: RecipeImageProps) {
   const [failedSrc, setFailedSrc] = useState<string>()
 
   if (!src || failedSrc === src) {
@@ -24,9 +25,9 @@ export function RecipeImage({ src, alt, className = '' }: RecipeImageProps) {
       className={className}
       src={src}
       alt={alt}
-      width="1200"
-      height="800"
-      loading="lazy"
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : undefined}
+      decoding="async"
       onError={() => setFailedSrc(src)}
     />
   )

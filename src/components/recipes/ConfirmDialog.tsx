@@ -6,12 +6,24 @@ interface ConfirmDialogProps {
   title: string
   description: string
   confirmLabel: string
+  secondaryLabel?: string
   danger?: boolean
   onOpenChange: (open: boolean) => void
   onConfirm: () => void
+  onSecondary?: () => void
 }
 
-export function ConfirmDialog({ open, title, description, confirmLabel, danger = false, onOpenChange, onConfirm }: ConfirmDialogProps) {
+export function ConfirmDialog({
+  open,
+  title,
+  description,
+  confirmLabel,
+  secondaryLabel,
+  danger = false,
+  onOpenChange,
+  onConfirm,
+  onSecondary,
+}: ConfirmDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="confirm-dialog" showCloseButton={false}>
@@ -24,6 +36,9 @@ export function ConfirmDialog({ open, title, description, confirmLabel, danger =
         </DialogHeader>
         <DialogFooter className="confirm-dialog__actions">
           <button type="button" className="button button--quiet" onClick={() => onOpenChange(false)}>取消</button>
+          {secondaryLabel && onSecondary && (
+            <button type="button" className="button button--outline" onClick={onSecondary}>{secondaryLabel}</button>
+          )}
           <button type="button" className={`button ${danger ? 'button--danger' : 'button--primary'}`} onClick={onConfirm}>{confirmLabel}</button>
         </DialogFooter>
       </DialogContent>
