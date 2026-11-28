@@ -241,7 +241,7 @@ export default function Home() {
               </div>
               <div className="hero__feature-caption">
                 <span>
-                  <small>{featuredRecipe.updatedAt || !featuredRecipe.builtIn ? '最新收藏' : '第一道收藏'}</small>
+                  <small>{featuredRecipe.id === BUILT_IN_RECIPES[0]?.id && !featuredRecipe.updatedAt ? '第一道收藏' : '最新收藏'}</small>
                   <strong>{featuredRecipe.title}</strong>
                 </span>
                 <ArrowRight aria-hidden="true" />
