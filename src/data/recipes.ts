@@ -7,7 +7,7 @@ export const BUILT_IN_RECIPES: Recipe[] = [
     title: '细腻荞麦馒头',
     category: '主食面点',
     description: '荞麦香与麦香刚刚好，组织细腻、柔软有劲道。跟着面点师老莫学会两种面粉的搭配与发酵判断。',
-    image: '/images/buckwheat-mantou.jpg',
+    image: `${import.meta.env.BASE_URL}images/buckwheat-mantou.jpg`,
     time: '约 2 小时',
     difficulty: '新手友好',
     ingredients: [
@@ -44,7 +44,7 @@ export const BUILT_IN_RECIPES: Recipe[] = [
     title: '空气炸锅原味贝果',
     category: '烘焙甜点',
     description: '不用烤箱，无油低糖的原味贝果。外皮金黄有嚼劲，附带作者翻车总结的揉面、煮水与“水光肌”秘诀。',
-    image: '/images/air-fryer-bagel.jpg',
+    image: `${import.meta.env.BASE_URL}images/air-fryer-bagel.jpg`,
     time: '约 2.5 小时',
     difficulty: '需要练习',
     ingredients: [
