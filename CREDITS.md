@@ -18,4 +18,5 @@
 - 七种快手面汤公式菜谱内容整理自用户提供的哔哩哔哩视频：吉尔的小灯塔《硬核学厨 | 有原理有公式的七种面汤！不止满足于生存的简易料理》，https://www.bilibili.com/video/BV18r4y1B7LL/ 。封面图 `public/images/seven-noodle-soups.jpg` 及 `public/images/steps/seven-soups-step*.jpg` 步骤参考图均截取自该视频画面。
 - 鸡蛋料理全解菜谱内容整理自用户提供的哔哩哔哩视频：吉尔的小灯塔《硬核学厨 | 深入底层原理，炒蛋、蒸蛋、烘蛋……全明白了！》，https://www.bilibili.com/video/BV1844y1T75n/ 。封面图 `public/images/egg-masterclass.jpg` 及 `public/images/steps/egg-master-step*.jpg` 步骤参考图均截取自该视频画面。
 - 番茄料理三吃菜谱内容整理自用户提供的哔哩哔哩视频：吉尔的小灯塔《硬核学厨 | 从零开始的番茄料理》，https://www.bilibili.com/video/BV1yq4y1c7ZS/ 。封面图 `public/images/tomato-masterclass.jpg` 及 `public/images/steps/tomato-master-step*.jpg` 步骤参考图均截取自该视频画面。
+- 家庭干香蔬菜三吃菜谱内容整理自用户提供的哔哩哔哩视频：吉尔的小灯塔《科学家庭炒菜，不过油，也有餐厅一样的干香！满血无损版家庭干锅包菜 | 干煸四季豆 | 鱼香茄子》，https://www.bilibili.com/video/BV1Uz4y1A7yQ/ 。封面图 `public/images/home-dry-wok-veggies.jpg` 及 `public/images/steps/dry-veggie-step*.jpg` 步骤参考图均截取自该视频画面。
 - 界面图标使用项目已安装的 Lucide 图标库。
