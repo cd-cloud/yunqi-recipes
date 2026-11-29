@@ -4,6 +4,7 @@ import {
   ChefHat,
   CookingPot,
   CupSoda,
+  Flame,
   Salad,
   Soup,
   Wheat,
@@ -20,6 +21,7 @@ const categoryIcons: Record<CategoryFilter, LucideIcon> = {
   清爽凉菜: Salad,
   汤羹: Soup,
   烘焙甜点: CakeSlice,
+  酱料调味: Flame,
   饮品其他: CupSoda,
 }
 

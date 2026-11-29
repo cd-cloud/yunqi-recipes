@@ -13,12 +13,13 @@ import {
   Sun,
   Trash2,
   X,
+  ZoomIn,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { useWakeLock } from '@/hooks/use-wake-lock'
 import { parseIngredient, scaleIngredientAmount } from '@/lib/ingredient'
-import type { Recipe } from '@/types/recipe'
+import type { Recipe, StepImage } from '@/types/recipe'
 import { RecipeImage } from './RecipeImage'
 
 interface RecipeDetailProps {
@@ -36,6 +37,7 @@ export function RecipeDetail({ recipe, favorite, onOpenChange, onToggleFavorite,
   const [checkedIngredients, setCheckedIngredients] = useState<number[]>([])
   const [completedSteps, setCompletedSteps] = useState<number[]>([])
   const [scale, setScale] = useState<number>(1)
+  const [previewImage, setPreviewImage] = useState<StepImage>()
   const { supported: wakeLockSupported, active: wakeLockActive, toggle: toggleWakeLock } = useWakeLock()
 
   if (!recipe) return null
@@ -71,6 +73,7 @@ export function RecipeDetail({ recipe, favorite, onOpenChange, onToggleFavorite,
   const hasProgress = checkedIngredients.length > 0 || completedSteps.length > 0
 
   return (
+    <>
     <Dialog open onOpenChange={onOpenChange}>
       <DialogContent className="recipe-dialog" showCloseButton={false}>
         <div className="recipe-dialog__sticky-bar">
@@ -199,8 +202,9 @@ export function RecipeDetail({ recipe, favorite, onOpenChange, onToggleFavorite,
             <ol className="step-list">
               {recipe.steps.map((step, index) => {
                 const done = completedSteps.includes(index)
+                const stepImage = recipe.stepImages?.find((img) => img.stepIndex === index)
                 return (
-                  <li key={`${index}-${step}`}>
+                  <li key={`${index}-${step}`} className={stepImage ? 'has-media' : ''}>
                     <button
                       type="button"
                       className={`step-item ${done ? 'is-done' : ''}`}
@@ -212,6 +216,20 @@ export function RecipeDetail({ recipe, favorite, onOpenChange, onToggleFavorite,
                       </span>
                       <p>{step}</p>
                     </button>
+                    {stepImage && (
+                      <figure className="step-media">
+                        <button
+                          type="button"
+                          className="step-media__trigger"
+                          onClick={() => setPreviewImage(stepImage)}
+                          aria-label={`放大查看第 ${index + 1} 步参考画面`}
+                        >
+                          <img src={stepImage.src} alt={stepImage.caption ?? `第 ${index + 1} 步状态参考`} loading="lazy" />
+                          <span className="step-media__zoom"><ZoomIn aria-hidden="true" />放大查看</span>
+                        </button>
+                        {stepImage.caption && <figcaption>{stepImage.caption}</figcaption>}
+                      </figure>
+                    )}
                   </li>
                 )
               })}
@@ -239,5 +257,17 @@ export function RecipeDetail({ recipe, favorite, onOpenChange, onToggleFavorite,
         )}
       </DialogContent>
     </Dialog>
+    {previewImage && (
+      <div className="step-lightbox" role="dialog" aria-modal="true" aria-label="步骤参考大图" onClick={() => setPreviewImage(undefined)}>
+        <div className="step-lightbox__inner" onClick={(event) => event.stopPropagation()}>
+          <img src={previewImage.src} alt={previewImage.caption ?? '步骤参考大图'} />
+          {previewImage.caption && <p>{previewImage.caption}</p>}
+          <button type="button" className="step-lightbox__close" onClick={() => setPreviewImage(undefined)} aria-label="关闭大图">
+            <X aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    )}
+    </>
   )
 }

@@ -100,6 +100,7 @@ export function RecipeFormDialog({ open, recipe, nextNumber, onOpenChange, onSav
       difficulty: values.difficulty,
       ingredients: lines(values.ingredients),
       steps: lines(values.steps),
+      stepImages: recipe?.stepImages,
       tips: lines(values.tips),
       source,
       sourceLabel: source

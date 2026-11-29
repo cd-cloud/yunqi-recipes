@@ -36,6 +36,22 @@ function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === 'string')
 }
 
+function isStepImages(value: unknown): boolean {
+  if (!Array.isArray(value)) return false
+  return value.every((item) => {
+    if (!item || typeof item !== 'object') return false
+    const img = item as Record<string, unknown>
+    return (
+      typeof img.stepIndex === 'number' &&
+      Number.isInteger(img.stepIndex) &&
+      img.stepIndex >= 0 &&
+      typeof img.src === 'string' &&
+      isSafeImageUrl(img.src) &&
+      (img.caption === undefined || typeof img.caption === 'string')
+    )
+  })
+}
+
 function isRecipe(value: unknown): value is Recipe {
   if (!value || typeof value !== 'object') return false
   const recipe = value as Partial<Recipe>
@@ -51,6 +67,7 @@ function isRecipe(value: unknown): value is Recipe {
     DIFFICULTIES.includes(recipe.difficulty as Recipe['difficulty']) &&
     isStringArray(recipe.ingredients) &&
     isStringArray(recipe.steps) &&
+    (recipe.stepImages === undefined || isStepImages(recipe.stepImages)) &&
     isStringArray(recipe.tips) &&
     (recipe.source === undefined || (typeof recipe.source === 'string' && isSafeHttpUrl(recipe.source))) &&
     (recipe.sourceLabel === undefined || typeof recipe.sourceLabel === 'string') &&

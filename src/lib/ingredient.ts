@@ -4,14 +4,19 @@ export interface ParsedIngredient {
 }
 
 export function parseIngredient(raw: string): ParsedIngredient {
-  const match = raw.match(/^(.*?)\s*[｜|：:]\s*(.+)$/)
-  if (!match) {
-    return { name: raw.trim() }
+  const trimmed = raw.trim()
+  const pipeIndex = trimmed.search(/[｜|]/)
+  if (pipeIndex !== -1) {
+    const name = trimmed.slice(0, pipeIndex).trim()
+    const amount = trimmed.slice(pipeIndex + 1).trim()
+    return amount ? { name, amount } : { name }
   }
-  return {
-    name: match[1].trim(),
-    amount: match[2].trim(),
+
+  const colonMatch = trimmed.match(/^(.*?)\s*(?:：|(?<!\d):(?!\d))\s*(.+)$/)
+  if (colonMatch) {
+    return { name: colonMatch[1].trim(), amount: colonMatch[2].trim() }
   }
+  return { name: trimmed }
 }
 
 function formatScaledNumber(value: number): string {
