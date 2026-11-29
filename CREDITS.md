@@ -14,4 +14,6 @@
 - 蒜蓉牛肉辣椒菜谱内容整理自用户提供的哔哩哔哩视频：吉尔的小灯塔《科学制备蒜蓉辣椒酱，大蒜处理原理解析，学会立马举一反三！》，https://www.bilibili.com/video/BV1Jh4y1i7f1/ 。封面图 `public/images/garlic-chili-sauce.jpg` 及 `public/images/steps/garlic-chili-step*.jpg` 步骤参考图均截取自该视频画面。
 - 鲁菜传统吊清汤菜谱内容整理自用户提供的哔哩哔哩视频：鲁菜行者（陈宗明）《今日鲁菜（吊清汤），中国至鲜至美的一锅汤却在北方？》，https://www.bilibili.com/video/BV1ZP4y1b7dJ/ 。封面图 `public/images/lu-style-clear-broth.jpg` 及 `public/images/steps/clear-broth-step*.jpg` 步骤参考图均截取自该视频画面。
 - 湘式辣椒炒肉（科学拆解版）菜谱内容整理自用户提供的哔哩哔哩视频：吉尔的小灯塔《硬核拆解传统做法，科学剖析辣椒炒肉的所有要点，完全掌握底层原理！》，https://www.bilibili.com/video/BV1U1EY6xEU6/ 。封面图 `public/images/scientific-pepper-pork.jpg` 及 `public/images/steps/sci-pepper-step*.jpg` 步骤参考图均截取自该视频画面。
+- 五种经典高汤公式菜谱内容整理自用户提供的哔哩哔哩视频：吉尔的小灯塔《硬核学厨 | 五种高汤一次性学会！从法餐到日料都离不开的灵魂》，https://www.bilibili.com/video/BV1US4y1T7SM/ 。封面图 `public/images/five-stocks.jpg` 及 `public/images/steps/five-stocks-step*.jpg` 步骤参考图均截取自该视频画面。
+- 七种快手面汤公式菜谱内容整理自用户提供的哔哩哔哩视频：吉尔的小灯塔《硬核学厨 | 有原理有公式的七种面汤！不止满足于生存的简易料理》，https://www.bilibili.com/video/BV18r4y1B7LL/ 。封面图 `public/images/seven-noodle-soups.jpg` 及 `public/images/steps/seven-soups-step*.jpg` 步骤参考图均截取自该视频画面。
 - 界面图标使用项目已安装的 Lucide 图标库。
