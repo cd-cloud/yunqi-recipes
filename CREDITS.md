@@ -11,4 +11,5 @@
 - 家常红烧排骨菜谱内容整理自用户提供的哔哩哔哩视频：老饭骨《家庭版【红烧排骨】，味道咸香，排骨软烂，巨下饭~》，https://www.bilibili.com/video/BV1HV411e7Uq/ 。封面图 `public/images/red-braised-ribs.jpg` 截取自该视频成品画面。
 - 蒜香家常烧茄子菜谱内容整理自用户提供的哔哩哔哩视频：老饭骨《家常下饭神器烧茄子！拌面拌饭都一绝，蒜汁儿是真正灵魂~》，https://www.bilibili.com/video/BV1YP411679f/ 。封面图 `public/images/home-style-eggplant.jpg` 截取自该视频成品画面。
 - 科学萃取辣椒油菜谱内容整理自用户提供的哔哩哔哩视频：吉尔的小灯塔《科学萃取辣椒油，精准的油温、配比和品种选择，完美复刻！》，https://www.bilibili.com/video/BV1PC4y1f7FU/ 。封面图 `public/images/chili-oil.jpg` 及 `public/images/steps/chili-oil-step*.jpg` 步骤参考图均截取自该视频画面。
+- 蒜蓉牛肉辣椒菜谱内容整理自用户提供的哔哩哔哩视频：吉尔的小灯塔《科学制备蒜蓉辣椒酱，大蒜处理原理解析，学会立马举一反三！》，https://www.bilibili.com/video/BV1Jh4y1i7f1/ 。封面图 `public/images/garlic-chili-sauce.jpg` 及 `public/images/steps/garlic-chili-step*.jpg` 步骤参考图均截取自该视频画面。
 - 界面图标使用项目已安装的 Lucide 图标库。
