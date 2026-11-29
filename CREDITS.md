@@ -6,4 +6,8 @@
 - `public/images/air-fryer-bagel.jpg` 截取自上述小红书视频的成品展示画面，用于这份个人菜谱收藏网页的封面展示。
 - 国宴罐焖牛肉菜谱内容整理自用户提供的哔哩哔哩视频：老饭骨《这才是牛肉的最高境界！先喝汤再吃肉，米饭至少三碗起！》，https://www.bilibili.com/video/BV1Ub4y1b7UB/ 。
 - `public/images/braised-beef-pot.jpg` 截取自上述视频的成品展示画面，用于这份个人菜谱收藏网页的封面展示。
+- 话梅糖醋排骨菜谱内容整理自用户提供的哔哩哔哩纪录片番外：老馆正浪 · 老饭骨复刻同款菜《糖醋排骨 轻轻一扥就脱骨！不腥不柴味道好，米饭至少三碗起~》，https://www.bilibili.com/bangumi/play/ep2254282 。封面图 `public/images/sweet-sour-ribs.jpg` 截取自该视频成品画面。
+- 干香辣椒炒肉菜谱内容整理自用户提供的哔哩哔哩视频：老饭骨《带油半焦才叫爽！干煸五花肉和辣椒，配米饭至少三碗起~丨辣椒炒肉》，https://www.bilibili.com/video/BV1sY4y1N7VD/ 。封面图 `public/images/pepper-stir-fry-pork.jpg` 截取自该视频成品画面。
+- 家常红烧排骨菜谱内容整理自用户提供的哔哩哔哩视频：老饭骨《家庭版【红烧排骨】，味道咸香，排骨软烂，巨下饭~》，https://www.bilibili.com/video/BV1HV411e7Uq/ 。封面图 `public/images/red-braised-ribs.jpg` 截取自该视频成品画面。
+- 蒜香家常烧茄子菜谱内容整理自用户提供的哔哩哔哩视频：老饭骨《家常下饭神器烧茄子！拌面拌饭都一绝，蒜汁儿是真正灵魂~》，https://www.bilibili.com/video/BV1YP411679f/ 。封面图 `public/images/home-style-eggplant.jpg` 截取自该视频成品画面。
 - 界面图标使用项目已安装的 Lucide 图标库。
