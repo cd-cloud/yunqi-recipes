@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { ArrowDownWideNarrow, Heart, Plus, SearchX } from 'lucide-react'
 import { Toaster, toast } from 'sonner'
-import { CategorySidebar, type CategoryFilter } from '@/components/recipes/CategorySidebar'
+import { CategorySidebar, type CategorySelection } from '@/components/recipes/CategorySidebar'
 import { ConfirmDialog } from '@/components/recipes/ConfirmDialog'
 import { HeroSection } from '@/components/recipes/HeroSection'
 import { RecipeCard } from '@/components/recipes/RecipeCard'
@@ -33,7 +33,7 @@ export default function Home() {
     restoreBuiltInRecipes,
   } = useRecipes()
 
-  const [activeCategory, setActiveCategory] = useState<CategoryFilter>('全部菜谱')
+  const [selection, setSelection] = useState<CategorySelection>({ category: '全部菜谱' })
   const [query, setQuery] = useState('')
   const [favoritesOnly, setFavoritesOnly] = useState(false)
   const [sortOrder, setSortOrder] = useState<SortOrder>('latest')
@@ -59,11 +59,15 @@ export default function Home() {
   const filteredRecipes = useMemo(() => {
     const keyword = query.trim().toLocaleLowerCase('zh-CN')
     const matched = recipes.filter((recipe) => {
-      const categoryMatches = activeCategory === '全部菜谱' || recipe.category === activeCategory
+      const categoryMatches =
+        selection.category === '全部菜谱' ||
+        (recipe.category === selection.category &&
+          (!selection.subcategory || recipe.subcategory === selection.subcategory))
       const favoriteMatches = !favoritesOnly || favoriteIds.includes(recipe.id)
       const searchable = [
         recipe.title,
         recipe.category,
+        recipe.subcategory ?? '',
         recipe.description,
         ...recipe.ingredients,
         ...recipe.steps,
@@ -78,7 +82,7 @@ export default function Home() {
       }
       return (b.updatedAt ?? b.createdAt).localeCompare(a.updatedAt ?? a.createdAt)
     })
-  }, [activeCategory, favoriteIds, favoritesOnly, query, recipes, sortOrder])
+  }, [favoriteIds, favoritesOnly, query, recipes, selection, sortOrder])
 
   const openRecipe = (id: string) => {
     navigate(`/recipe/${encodeURIComponent(id)}`)
@@ -144,7 +148,7 @@ export default function Home() {
   }
 
   const resetFilters = () => {
-    setActiveCategory('全部菜谱')
+    setSelection({ category: '全部菜谱' })
     setFavoritesOnly(false)
     prevQueryRef.current = ''
     setQuery('')
@@ -155,6 +159,12 @@ export default function Home() {
     if (routeRecipeId) navigate('/')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
+
+  const libraryTitle = favoritesOnly
+    ? '我的珍藏'
+    : selection.subcategory
+      ? `${selection.category} · ${selection.subcategory}`
+      : selection.category
 
   return (
     <div className="app-shell">
@@ -181,8 +191,8 @@ export default function Home() {
         <div className="library-layout">
           <CategorySidebar
             recipes={recipes}
-            activeCategory={activeCategory}
-            onSelectCategory={setActiveCategory}
+            selection={selection}
+            onSelect={setSelection}
           />
 
           <section ref={libraryRef} className="recipe-library" id="recipe-library" aria-labelledby="library-title">
@@ -190,7 +200,7 @@ export default function Home() {
               <div>
                 <span className="library-toolbar__caption">我的菜谱目录</span>
                 <h2 id="library-title">
-                  {favoritesOnly ? '我的珍藏' : activeCategory}
+                  {libraryTitle}
                   <small>{filteredRecipes.length} 道</small>
                 </h2>
               </div>
@@ -226,7 +236,7 @@ export default function Home() {
                     onToggleFavorite={() => toggleFavorite(recipe.id)}
                   />
                 ))}
-                {!query && !favoritesOnly && activeCategory === '全部菜谱' && (
+                {!query && !favoritesOnly && selection.category === '全部菜谱' && (
                   <button type="button" className="add-recipe-tile" onClick={() => setAddOpen(true)}>
                     <span><Plus aria-hidden="true" /></span>
                     <strong>收藏下一道</strong>

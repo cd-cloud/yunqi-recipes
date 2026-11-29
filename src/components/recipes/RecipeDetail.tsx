@@ -11,6 +11,7 @@ import {
   RotateCcw,
   Sparkles,
   Sun,
+  Tag,
   Trash2,
   X,
   ZoomIn,
@@ -110,6 +111,7 @@ export function RecipeDetail({ recipe, favorite, onOpenChange, onToggleFavorite,
             <DialogTitle className="recipe-detail__title">{recipe.title}</DialogTitle>
             <DialogDescription className="recipe-detail__description">{recipe.description}</DialogDescription>
             <div className="recipe-detail__meta">
+              <span><Tag aria-hidden="true" />{recipe.subcategory ? `${recipe.category} · ${recipe.subcategory}` : recipe.category}</span>
               <span><Clock3 aria-hidden="true" />{recipe.time}</span>
               <span><Sparkles aria-hidden="true" />{recipe.difficulty}</span>
               <span><ListChecks aria-hidden="true" />{recipe.ingredients.length} 种食材</span>

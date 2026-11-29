@@ -27,7 +27,7 @@ export function RecipeCard({ recipe, favorite, onOpen, onToggleFavorite }: Recip
       </div>
       <div className="recipe-card__body">
         <div className="recipe-card__meta-top">
-          <span>{recipe.category}</span>
+          <span>{recipe.subcategory ? `${recipe.category} · ${recipe.subcategory}` : recipe.category}</span>
           <span><Sparkles aria-hidden="true" />{recipe.difficulty}</span>
         </div>
         <button type="button" className="recipe-card__title recipe-card__stretched" onClick={onOpen}>

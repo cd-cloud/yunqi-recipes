@@ -10,6 +10,10 @@ export const RECIPE_CATEGORIES = [
 
 export type RecipeCategory = (typeof RECIPE_CATEGORIES)[number]
 
+export const RECIPE_SUBCATEGORIES: Partial<Record<RecipeCategory, readonly string[]>> = {
+  汤羹: ['高汤', '面汤'],
+}
+
 export interface StepImage {
   stepIndex: number
   src: string
@@ -21,6 +25,7 @@ export interface Recipe {
   number: string
   title: string
   category: RecipeCategory
+  subcategory?: string
   description: string
   image?: string
   time: string
@@ -39,6 +44,7 @@ export interface Recipe {
 export interface RecipeFormValues {
   title: string
   category: RecipeCategory
+  subcategory: string
   description: string
   image: string
   time: string

@@ -5,7 +5,7 @@ import { toast } from 'sonner'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { isSafeHttpUrl, isSafeImageUrl } from '@/lib/backup'
 import { compressRecipeImage } from '@/lib/image'
-import { RECIPE_CATEGORIES, type Recipe, type RecipeFormValues } from '@/types/recipe'
+import { RECIPE_CATEGORIES, RECIPE_SUBCATEGORIES, type Recipe, type RecipeFormValues } from '@/types/recipe'
 
 interface RecipeFormDialogProps {
   open: boolean
@@ -18,6 +18,7 @@ interface RecipeFormDialogProps {
 const defaultValues: RecipeFormValues = {
   title: '',
   category: '主食面点',
+  subcategory: '',
   description: '',
   image: '',
   time: '',
@@ -46,6 +47,7 @@ function toFormValues(recipe: Recipe): RecipeFormValues {
   return {
     title: recipe.title,
     category: recipe.category,
+    subcategory: recipe.subcategory ?? '',
     description: recipe.description,
     image: recipe.image ?? '',
     time: recipe.time,
@@ -62,6 +64,8 @@ export function RecipeFormDialog({ open, recipe, nextNumber, onOpenChange, onSav
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [uploading, setUploading] = useState(false)
   const imageValue = watch('image')
+  const categoryValue = watch('category')
+  const subcategoryOptions = RECIPE_SUBCATEGORIES[categoryValue]
   const isEditing = Boolean(recipe)
   const isUploadedDataUrl = imageValue.trim().startsWith('data:image/')
   const isBuiltInImage = imageValue.trim().startsWith('./') || imageValue.trim().startsWith('/')
@@ -89,11 +93,13 @@ export function RecipeFormDialog({ open, recipe, nextNumber, onOpenChange, onSav
   const submit = (values: RecipeFormValues) => {
     const now = new Date().toISOString()
     const source = values.source.trim() || undefined
+    const subcategory = values.subcategory.trim() || undefined
     const saved: Recipe = {
       id: recipe?.id ?? `recipe-${globalThis.crypto.randomUUID()}`,
       number: recipe?.number ?? nextNumber,
       title: values.title.trim(),
       category: values.category,
+      subcategory,
       description: values.description.trim(),
       image: values.image.trim() || undefined,
       time: values.time.trim(),
@@ -133,13 +139,29 @@ export function RecipeFormDialog({ open, recipe, nextNumber, onOpenChange, onSav
             {errors.title && <p className="form-error">{errors.title.message}</p>}
           </div>
 
-          <div className="form-row-3 form-field--full">
+          <div className={`form-row-3 form-field--full ${subcategoryOptions ? 'has-4-cols' : ''}`}>
             <div className="form-field">
               <label htmlFor="recipe-category">分类</label>
-              <select id="recipe-category" {...register('category')}>
+              <select
+                id="recipe-category"
+                {...register('category')}
+                onChange={(event) => {
+                  setValue('category', event.target.value as RecipeFormValues['category'], { shouldDirty: true })
+                  setValue('subcategory', '')
+                }}
+              >
                 {RECIPE_CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}
               </select>
             </div>
+            {subcategoryOptions && (
+              <div className="form-field">
+                <label htmlFor="recipe-subcategory">子分类</label>
+                <select id="recipe-subcategory" {...register('subcategory')}>
+                  <option value="">未指定</option>
+                  {subcategoryOptions.map((sub) => <option key={sub} value={sub}>{sub}</option>)}
+                </select>
+              </div>
+            )}
             <div className="form-field">
               <label htmlFor="recipe-time">预计用时 <span>必填</span></label>
               <input id="recipe-time" {...register('time', { required: '请填写大约需要的时间' })} placeholder="例如：40 分钟" aria-invalid={!!errors.time} />

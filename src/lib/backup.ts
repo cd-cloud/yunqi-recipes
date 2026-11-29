@@ -61,6 +61,7 @@ function isRecipe(value: unknown): value is Recipe {
     typeof recipe.number === 'string' &&
     typeof recipe.title === 'string' &&
     RECIPE_CATEGORIES.includes(recipe.category as RecipeCategory) &&
+    (recipe.subcategory === undefined || typeof recipe.subcategory === 'string') &&
     typeof recipe.description === 'string' &&
     (recipe.image === undefined || (typeof recipe.image === 'string' && isSafeImageUrl(recipe.image))) &&
     typeof recipe.time === 'string' &&
