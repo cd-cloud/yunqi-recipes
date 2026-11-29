@@ -17,4 +17,5 @@
 - 五种经典高汤公式菜谱内容整理自用户提供的哔哩哔哩视频：吉尔的小灯塔《硬核学厨 | 五种高汤一次性学会！从法餐到日料都离不开的灵魂》，https://www.bilibili.com/video/BV1US4y1T7SM/ 。封面图 `public/images/five-stocks.jpg` 及 `public/images/steps/five-stocks-step*.jpg` 步骤参考图均截取自该视频画面。
 - 七种快手面汤公式菜谱内容整理自用户提供的哔哩哔哩视频：吉尔的小灯塔《硬核学厨 | 有原理有公式的七种面汤！不止满足于生存的简易料理》，https://www.bilibili.com/video/BV18r4y1B7LL/ 。封面图 `public/images/seven-noodle-soups.jpg` 及 `public/images/steps/seven-soups-step*.jpg` 步骤参考图均截取自该视频画面。
 - 鸡蛋料理全解菜谱内容整理自用户提供的哔哩哔哩视频：吉尔的小灯塔《硬核学厨 | 深入底层原理，炒蛋、蒸蛋、烘蛋……全明白了！》，https://www.bilibili.com/video/BV1844y1T75n/ 。封面图 `public/images/egg-masterclass.jpg` 及 `public/images/steps/egg-master-step*.jpg` 步骤参考图均截取自该视频画面。
+- 番茄料理三吃菜谱内容整理自用户提供的哔哩哔哩视频：吉尔的小灯塔《硬核学厨 | 从零开始的番茄料理》，https://www.bilibili.com/video/BV1yq4y1c7ZS/ 。封面图 `public/images/tomato-masterclass.jpg` 及 `public/images/steps/tomato-master-step*.jpg` 步骤参考图均截取自该视频画面。
 - 界面图标使用项目已安装的 Lucide 图标库。
