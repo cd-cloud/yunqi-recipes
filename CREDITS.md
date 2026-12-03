@@ -21,4 +21,5 @@
 - 家庭干香蔬菜三吃菜谱内容整理自用户提供的哔哩哔哩视频：吉尔的小灯塔《科学家庭炒菜，不过油，也有餐厅一样的干香！满血无损版家庭干锅包菜 | 干煸四季豆 | 鱼香茄子》，https://www.bilibili.com/video/BV1Uz4y1A7yQ/ 。封面图 `public/images/home-dry-wok-veggies.jpg` 及 `public/images/steps/dry-veggie-step*.jpg` 步骤参考图均截取自该视频画面。
 - 空气炸锅手揉蓝莓贝果菜谱内容整理自用户提供的小红书视频：番茄炒蛋🍅《答应我！有空气炸锅的都去试试这个！》（结合视频字幕、正文与作者评论区答疑整理），https://www.xiaohongshu.com/explore/685e0a320000000012030f0f 。封面图 `public/images/blueberry-bagel.jpg` 及 `public/images/steps/blueberry-bagel-step*.jpg` 步骤参考图均截取自该视频画面。
 - 无糖无油原味贝果（高温脆皮版）、无糖无油全麦贝果菜谱内容整理自用户提供的小红书视频：吨吨敦敦（视频水印：吨吨吨2x3）《空气炸锅做无糖无油的原味贝果和全麦贝果》（结合视频配音字幕、正文与作者评论区答疑整理），https://www.xiaohongshu.com/explore/6a44c6950000000015025efe 。封面图 `public/images/sugar-free-plain-bagel.jpg`、`public/images/whole-wheat-bagel.jpg` 及 `public/images/steps/sugar-free-bagel-step*.jpg` 步骤参考图均截取自该视频画面。
+- 花椒盐香蒸鸡腿菜谱内容整理自用户提供的小红书视频：奔跑的椰子《下厨房挖到的宝藏方子，吃了六年多的鸡腿做法！！》（结合视频配音字幕与画面整理），https://www.xiaohongshu.com/explore/6b095cb9000000002a00f143 。封面图 `public/images/salt-steamed-chicken-leg.jpg` 及 `public/images/steps/salt-chicken-step*.jpg` 步骤参考图均截取自该视频画面。
 - 界面图标使用项目已安装的 Lucide 图标库。

@@ -881,6 +881,48 @@ const RAW_RECIPES: Recipe[] = [
     createdAt: '2026-12-01T03:55:00.000Z',
     builtIn: true,
   },
+  {
+    id: 'salt-steamed-chicken-leg',
+    number: '031',
+    title: '花椒盐香蒸鸡腿（高压锅/普通锅）',
+    category: '家常热菜',
+    description: '作者连做六年的下厨房宝藏方子！只用盐和花椒干炒趁热按摩，腌后冲净隔水蒸，原汁原味、咸香入骨、软烂脱骨，盘底还会蒸出一碗金黄鲜鸡汁。',
+    image: `${import.meta.env.BASE_URL}images/salt-steamed-chicken-leg.jpg`,
+    time: '约 1.5 小时（含腌制 1 小时）',
+    difficulty: '新手友好',
+    ingredients: [
+      '大手枪鸡腿（未清洗，也可用琵琶腿）｜1 只（约 370 克）',
+      '食盐（炒花椒盐用）｜9 克',
+      '花椒｜2.5 克',
+      '清水（锅底隔水蒸用）｜适量',
+    ],
+    steps: [
+      '干炒花椒盐：鸡腿先不要水洗。锅中不放油，倒入食盐 9 克和花椒 2.5 克，小火翻炒至盐粒微微发黄、花椒香气飘出，盛出备用。',
+      '趁热按摩腌制：炒好的花椒盐不用等冷却，直接倒在未清洗的鸡腿上，戴手套给鸡腿正反面、褶皱和关节处充分按摩，让热盐均匀裹满表面，腌制 1 小时（若想隔夜冷藏腌制，盐量要适当减少）。',
+      '冲洗沥干：腌制时间到后，用流动清水把鸡腿表面的盐和花椒粒彻底冲洗干净，轻轻沥去表面水分，放入深盘中（无需再加任何调料）。',
+      '隔水入锅：高压锅底部加入适量清水，放入蒸架，将装鸡腿的盘子放在蒸架上（隔水蒸制，鸡肉自身的汁水会留在盘中）。',
+      '蒸制与卸压：盖上锅盖，大火烧至水开上汽后调最小火压 8 分钟（以 370 克大手枪腿为准），关火后让高压锅自然卸压再开盖。',
+      '出锅享用：蒸好的鸡腿软烂脱骨、咸香入骨，盘底会蒸出一层金黄透亮的原汁鸡汤，直接喝或拌饭、拌面都非常鲜美。',
+    ],
+    stepImages: [
+      { stepIndex: 0, src: `${import.meta.env.BASE_URL}images/steps/salt-chicken-step1.jpg`, caption: '9g 盐 + 2.5g 花椒无油小火干炒至盐粒微黄、椒香释放，激发香味并逼出多余水汽' },
+      { stepIndex: 1, src: `${import.meta.env.BASE_URL}images/steps/salt-chicken-step2.jpg`, caption: '鸡腿先不洗，趁花椒盐还热时直接倒入按摩涂抹，热盐渗透更快、去腥增香效果更好' },
+      { stepIndex: 2, src: `${import.meta.env.BASE_URL}images/steps/salt-chicken-step3.jpg`, caption: '腌够 1 小时后务必把表面盐和花椒冲洗干净，既洗去血水腥味，又避免成菜过咸或吃到花椒粒' },
+      { stepIndex: 3, src: `${import.meta.env.BASE_URL}images/steps/salt-chicken-step4.jpg`, caption: '锅底接水放蒸架，盘子架在蒸架上隔水蒸，鸡腿不直接接触锅底汤水，留住原汁' },
+      { stepIndex: 5, src: `${import.meta.env.BASE_URL}images/steps/salt-chicken-step5.jpg`, caption: '自然卸压后开盖，鸡肉软烂到轻轻一撕就脱骨，盘底金黄鸡汁鲜甜浓郁，千万别倒掉' },
+    ],
+    tips: [
+      '没有高压锅（普通蒸锅做法）：普通锅同样隔水蒸，水开后调最小火蒸 40 分钟（针对 370 克左右的大手枪腿）；若换用较小的琵琶腿或鸡翅中，可适当缩短时间（琵琶腿约 25～30 分钟，筷子能轻松扎透最厚处且无血水即熟）。',
+      '盐量与腌制时间挂钩：本配方 9g 盐对应 370g 鸡腿腌 1 小时后冲洗；如果打算冷藏隔夜腌制，务必减少盐量，否则即使冲洗也容易偏咸。',
+      '为什么要趁热抹盐、先不洗鸡腿：生鸡腿表面干爽更容易挂住热花椒盐，热盐能更快逼出腥味并渗入表层；腌制完成后统一冲洗，相当于同时完成去血水和控咸度两步。',
+      '鸡腿选择：视频用的是黄皮大手枪鸡腿（约 370g），肉质紧实有嚼劲；用普通冰鲜手枪腿或琵琶腿也可以，冻鸡腿建议完全解冻擦干后再抹盐，口感会更软嫩。',
+      '高压锅安全提示：上汽后务必转最小火保持微压，关火后等待浮子阀自然落下再开盖，不要强行冲水卸压，以免鸡肉突然受冷收缩或盘内汤汁沸溢。',
+    ],
+    source: 'https://www.xiaohongshu.com/explore/6b095cb9000000002a00f143?xsec_token=CBbgoErUoitHq361jSOAOMuWEsynb5Q_su4L9olRcOY_M=&xsec_source=app_share',
+    sourceLabel: '奔跑的椰子 · 小红书原视频',
+    createdAt: '2026-12-03T03:40:00.000Z',
+    builtIn: true,
+  },
 ]
 
 export const BUILT_IN_RECIPES: Recipe[] = RAW_RECIPES.map((recipe, index) => ({
