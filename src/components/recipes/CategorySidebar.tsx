@@ -2,6 +2,7 @@ import { useState } from 'react'
 import {
   BookOpenText,
   CakeSlice,
+  CalendarCheck2,
   ChefHat,
   ChevronDown,
   ChevronRight,
@@ -36,17 +37,20 @@ const categoryIcons: Record<TopCategory, LucideIcon> = {
 interface CategorySidebarProps {
   recipes: Recipe[]
   selection: CategorySelection
+  checkinCount: number
+  checkinsActive: boolean
   onSelect: (selection: CategorySelection) => void
+  onShowCheckins: () => void
 }
 
-export function CategorySidebar({ recipes, selection, onSelect }: CategorySidebarProps) {
+export function CategorySidebar({ recipes, selection, checkinCount, checkinsActive, onSelect, onShowCheckins }: CategorySidebarProps) {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({ 汤羹: true })
 
   const toggleExpand = (category: string) => {
     setExpanded((current) => ({ ...current, [category]: !current[category] }))
   }
 
-  const activeSubcategories = selection.category !== '全部菜谱' ? RECIPE_SUBCATEGORIES[selection.category] : undefined
+  const activeSubcategories = !checkinsActive && selection.category !== '全部菜谱' ? RECIPE_SUBCATEGORIES[selection.category] : undefined
 
   return (
     <aside className="category-sidebar">
@@ -56,8 +60,8 @@ export function CategorySidebar({ recipes, selection, onSelect }: CategorySideba
           const Icon = categoryIcons[category]
           const count = category === '全部菜谱' ? recipes.length : recipes.filter((recipe) => recipe.category === category).length
           const subs = category !== '全部菜谱' ? RECIPE_SUBCATEGORIES[category] : undefined
-          const isActive = selection.category === category && !selection.subcategory
-          const isChildActive = selection.category === category && Boolean(selection.subcategory)
+          const isActive = !checkinsActive && selection.category === category && !selection.subcategory
+          const isChildActive = !checkinsActive && selection.category === category && Boolean(selection.subcategory)
           const isExpanded = Boolean(subs && (expanded[category] ?? isChildActive))
 
           return (
@@ -109,6 +113,17 @@ export function CategorySidebar({ recipes, selection, onSelect }: CategorySideba
           )
         })}
       </nav>
+
+      <div className="checkin-nav">
+        <button
+          type="button"
+          className={`checkin-nav__button ${checkinsActive ? 'is-active' : ''}`}
+          onClick={onShowCheckins}
+          aria-pressed={checkinsActive}
+        >
+          <CalendarCheck2 aria-hidden="true" /><span>下厨打卡</span><small>{checkinCount}</small>
+        </button>
+      </div>
 
       {activeSubcategories && (
         <nav className="category-subnav-mobile" aria-label={`${selection.category}子分类快捷筛选`}>

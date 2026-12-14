@@ -4,6 +4,8 @@ import { ArrowDownWideNarrow, Heart, Plus, SearchX } from 'lucide-react'
 import { Toaster, toast } from 'sonner'
 import { CategorySidebar, type CategorySelection } from '@/components/recipes/CategorySidebar'
 import { ConfirmDialog } from '@/components/recipes/ConfirmDialog'
+import { CookingLogDialog } from '@/components/recipes/CookingLogDialog'
+import { CookingLogList } from '@/components/recipes/CookingLogList'
 import { HeroSection } from '@/components/recipes/HeroSection'
 import { RecipeCard } from '@/components/recipes/RecipeCard'
 import { RecipeDetail } from '@/components/recipes/RecipeDetail'
@@ -11,7 +13,7 @@ import { RecipeFormDialog } from '@/components/recipes/RecipeFormDialog'
 import { SiteHeader } from '@/components/recipes/SiteHeader'
 import { useRecipes } from '@/hooks/use-recipes'
 import { parseBackup, type RecipeBackup } from '@/lib/backup'
-import type { Recipe } from '@/types/recipe'
+import type { CookingLog, CookingLogInput, Recipe } from '@/types/recipe'
 import '../App.css'
 
 type SortOrder = 'latest' | 'number'
@@ -25,15 +27,21 @@ export default function Home() {
     nextNumber,
     featuredRecipe,
     hasBuiltInModifications,
+    cookingLogs,
+    cookCountByRecipe,
     toggleFavorite,
     saveRecipe,
     deleteRecipe,
+    addCookingLog,
+    updateCookingLog,
+    deleteCookingLog,
     exportBackup,
     importBackup,
     restoreBuiltInRecipes,
   } = useRecipes()
 
   const [selection, setSelection] = useState<CategorySelection>({ category: '全部菜谱' })
+  const [showCheckins, setShowCheckins] = useState(false)
   const [query, setQuery] = useState('')
   const [favoritesOnly, setFavoritesOnly] = useState(false)
   const [sortOrder, setSortOrder] = useState<SortOrder>('latest')
@@ -42,12 +50,20 @@ export default function Home() {
   const [deleteTarget, setDeleteTarget] = useState<Recipe>()
   const [pendingImport, setPendingImport] = useState<RecipeBackup>()
   const [restoreBuiltInsOpen, setRestoreBuiltInsOpen] = useState(false)
+  const [checkinOpen, setCheckinOpen] = useState(false)
+  const [checkinRecipeId, setCheckinRecipeId] = useState<string>()
+  const [editingLog, setEditingLog] = useState<CookingLog>()
   const libraryRef = useRef<HTMLElement>(null)
   const prevQueryRef = useRef('')
 
   const selectedRecipe = useMemo(
     () => (routeRecipeId ? recipes.find((recipe) => recipe.id === routeRecipeId) : undefined),
     [recipes, routeRecipeId],
+  )
+
+  const selectedRecipeLogs = useMemo(
+    () => (selectedRecipe ? cookingLogs.filter((log) => log.recipeId === selectedRecipe.id) : []),
+    [cookingLogs, selectedRecipe],
   )
 
   useEffect(() => {
@@ -96,9 +112,56 @@ export default function Home() {
     const wasEmpty = prevQueryRef.current.trim() === ''
     prevQueryRef.current = value
     setQuery(value)
+    if (value.trim() !== '') setShowCheckins(false)
     if (wasEmpty && value.trim() !== '') {
       libraryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
+  }
+
+  const handleSelectCategory = (next: CategorySelection) => {
+    setShowCheckins(false)
+    setSelection(next)
+  }
+
+  const handleShowCheckins = () => {
+    setShowCheckins(true)
+    setFavoritesOnly(false)
+    libraryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  const handleToggleFavoritesOnly = () => {
+    setShowCheckins(false)
+    setFavoritesOnly((current) => !current)
+  }
+
+  const openAddCheckin = (recipeId?: string) => {
+    setEditingLog(undefined)
+    setCheckinRecipeId(recipeId)
+    setCheckinOpen(true)
+  }
+
+  const openEditCheckin = (log: CookingLog) => {
+    setEditingLog(log)
+    setCheckinRecipeId(log.recipeId)
+    setCheckinOpen(true)
+  }
+
+  const handleSaveCheckin = (recipeId: string, input: CookingLogInput) => {
+    if (editingLog) {
+      updateCookingLog(editingLog.id, input)
+    } else {
+      const recipe = recipes.find((item) => item.id === recipeId)
+      if (!recipe) return
+      addCookingLog(recipe, input)
+    }
+    setCheckinOpen(false)
+    setEditingLog(undefined)
+  }
+
+  const handleDeleteCheckin = (id: string) => {
+    deleteCookingLog(id)
+    setCheckinOpen(false)
+    setEditingLog(undefined)
   }
 
   const handleSaveRecipe = (recipe: Recipe) => {
@@ -149,6 +212,7 @@ export default function Home() {
 
   const resetFilters = () => {
     setSelection({ category: '全部菜谱' })
+    setShowCheckins(false)
     setFavoritesOnly(false)
     prevQueryRef.current = ''
     setQuery('')
@@ -160,11 +224,13 @@ export default function Home() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const libraryTitle = favoritesOnly
-    ? '我的珍藏'
-    : selection.subcategory
-      ? `${selection.category} · ${selection.subcategory}`
-      : selection.category
+  const libraryTitle = showCheckins
+    ? '下厨打卡'
+    : favoritesOnly
+      ? '我的珍藏'
+      : selection.subcategory
+        ? `${selection.category} · ${selection.subcategory}`
+        : selection.category
 
   return (
     <div className="app-shell">
@@ -192,46 +258,60 @@ export default function Home() {
           <CategorySidebar
             recipes={recipes}
             selection={selection}
-            onSelect={setSelection}
+            checkinCount={cookingLogs.length}
+            checkinsActive={showCheckins}
+            onSelect={handleSelectCategory}
+            onShowCheckins={handleShowCheckins}
           />
 
           <section ref={libraryRef} className="recipe-library" id="recipe-library" aria-labelledby="library-title">
             <div className="library-toolbar">
               <div>
-                <span className="library-toolbar__caption">我的菜谱目录</span>
+                <span className="library-toolbar__caption">{showCheckins ? '我的厨房日记' : '我的菜谱目录'}</span>
                 <h2 id="library-title">
                   {libraryTitle}
-                  <small>{filteredRecipes.length} 道</small>
+                  <small>{showCheckins ? `${cookingLogs.length} 次` : `${filteredRecipes.length} 道`}</small>
                 </h2>
               </div>
-              <div className="library-toolbar__controls">
-                <button
-                  type="button"
-                  className="sort-toggle"
-                  onClick={() => setSortOrder((current) => (current === 'latest' ? 'number' : 'latest'))}
-                  aria-label={sortOrder === 'latest' ? '当前按最近更新排序，点击切换为按编号排序' : '当前按编号排序，点击切换为按最近更新排序'}
-                >
-                  <ArrowDownWideNarrow aria-hidden="true" />
-                  <span>{sortOrder === 'latest' ? '最近更新' : '按编号'}</span>
-                </button>
-                <button
-                  type="button"
-                  className={`favorites-filter ${favoritesOnly ? 'is-active' : ''}`}
-                  onClick={() => setFavoritesOnly((current) => !current)}
-                  aria-pressed={favoritesOnly}
-                >
-                  <Heart aria-hidden="true" fill={favoritesOnly ? 'currentColor' : 'none'} />只看收藏
-                </button>
-              </div>
+              {!showCheckins && (
+                <div className="library-toolbar__controls">
+                  <button
+                    type="button"
+                    className="sort-toggle"
+                    onClick={() => setSortOrder((current) => (current === 'latest' ? 'number' : 'latest'))}
+                    aria-label={sortOrder === 'latest' ? '当前按最近更新排序，点击切换为按编号排序' : '当前按编号排序，点击切换为按最近更新排序'}
+                  >
+                    <ArrowDownWideNarrow aria-hidden="true" />
+                    <span>{sortOrder === 'latest' ? '最近更新' : '按编号'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={`favorites-filter ${favoritesOnly ? 'is-active' : ''}`}
+                    onClick={handleToggleFavoritesOnly}
+                    aria-pressed={favoritesOnly}
+                  >
+                    <Heart aria-hidden="true" fill={favoritesOnly ? 'currentColor' : 'none'} />只看收藏
+                  </button>
+                </div>
+              )}
             </div>
 
-            {filteredRecipes.length > 0 ? (
+            {showCheckins ? (
+              <CookingLogList
+                logs={cookingLogs}
+                recipes={recipes}
+                onOpenRecipe={openRecipe}
+                onAdd={() => openAddCheckin()}
+                onEdit={openEditCheckin}
+              />
+            ) : filteredRecipes.length > 0 ? (
               <div className="recipe-grid">
                 {filteredRecipes.map((recipe) => (
                   <RecipeCard
                     key={recipe.id}
                     recipe={recipe}
                     favorite={favoriteIds.includes(recipe.id)}
+                    cookCount={cookCountByRecipe.get(recipe.id) ?? 0}
                     onOpen={() => openRecipe(recipe.id)}
                     onToggleFavorite={() => toggleFavorite(recipe.id)}
                   />
@@ -258,17 +338,33 @@ export default function Home() {
 
       <footer className="site-footer">
         <span>运气食谱 · 味道有归处，做饭有底气</span>
-        <span>菜谱保存在当前浏览器，可通过右上角「备份」导出存档</span>
+        <span>菜谱与打卡记录保存在当前浏览器，可通过右上角「备份」导出存档</span>
       </footer>
 
       <RecipeDetail
         key={selectedRecipe?.id ?? 'closed'}
         recipe={selectedRecipe}
         favorite={selectedRecipe ? favoriteIds.includes(selectedRecipe.id) : false}
+        cookingLogs={selectedRecipeLogs}
         onOpenChange={(open) => { if (!open) closeRecipe() }}
         onToggleFavorite={() => { if (selectedRecipe) toggleFavorite(selectedRecipe.id) }}
+        onOpenCheckin={() => { if (selectedRecipe) openAddCheckin(selectedRecipe.id) }}
+        onEditCheckin={openEditCheckin}
         onEdit={() => { if (selectedRecipe) handleStartEdit(selectedRecipe) }}
         onDelete={() => { if (selectedRecipe) setDeleteTarget(selectedRecipe) }}
+      />
+      <CookingLogDialog
+        key={`${checkinOpen ? 'open' : 'closed'}-${editingLog?.id ?? 'new'}-${checkinRecipeId ?? 'any'}`}
+        open={checkinOpen}
+        recipes={recipes}
+        initialRecipeId={checkinRecipeId}
+        editingLog={editingLog}
+        onOpenChange={(open) => {
+          setCheckinOpen(open)
+          if (!open) setEditingLog(undefined)
+        }}
+        onSave={handleSaveCheckin}
+        onDelete={handleDeleteCheckin}
       />
       <RecipeFormDialog
         open={addOpen || Boolean(editingRecipe)}
@@ -294,7 +390,7 @@ export default function Home() {
       <ConfirmDialog
         open={Boolean(pendingImport)}
         title="选择导入备份的方式"
-        description={pendingImport ? `备份包含 ${pendingImport.customRecipes.length} 道菜谱和 ${pendingImport.favoriteIds.length} 条收藏记录。「合并导入」会保留你当前新增的菜谱；「覆盖恢复」会完全替换为备份内容。` : ''}
+        description={pendingImport ? `备份包含 ${pendingImport.customRecipes.length} 道菜谱、${pendingImport.favoriteIds.length} 条收藏记录${pendingImport.cookingLogs?.length ? `和 ${pendingImport.cookingLogs.length} 条打卡记录` : ''}。「合并导入」会保留你当前新增的内容；「覆盖恢复」会完全替换为备份内容。` : ''}
         confirmLabel="合并导入"
         secondaryLabel="覆盖恢复"
         onOpenChange={(open) => { if (!open) setPendingImport(undefined) }}

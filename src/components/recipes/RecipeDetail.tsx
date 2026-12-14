@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import {
+  CalendarCheck2,
   Check,
   Clock3,
   ExternalLink,
@@ -19,22 +20,27 @@ import {
 import { toast } from 'sonner'
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { useWakeLock } from '@/hooks/use-wake-lock'
+import { formatLogDateLabel } from '@/lib/checkins'
 import { parseIngredient, scaleIngredientAmount } from '@/lib/ingredient'
-import type { Recipe, StepImage } from '@/types/recipe'
+import type { CookingLog, Recipe, StepImage } from '@/types/recipe'
+import { CheckinStars } from './CheckinStars'
 import { RecipeImage } from './RecipeImage'
 
 interface RecipeDetailProps {
   recipe?: Recipe
   favorite: boolean
+  cookingLogs: CookingLog[]
   onOpenChange: (open: boolean) => void
   onToggleFavorite: () => void
+  onOpenCheckin: () => void
+  onEditCheckin: (log: CookingLog) => void
   onEdit: () => void
   onDelete: () => void
 }
 
 const SCALE_OPTIONS = [0.5, 1, 1.5, 2] as const
 
-export function RecipeDetail({ recipe, favorite, onOpenChange, onToggleFavorite, onEdit, onDelete }: RecipeDetailProps) {
+export function RecipeDetail({ recipe, favorite, cookingLogs, onOpenChange, onToggleFavorite, onOpenCheckin, onEditCheckin, onEdit, onDelete }: RecipeDetailProps) {
   const [checkedIngredients, setCheckedIngredients] = useState<number[]>([])
   const [completedSteps, setCompletedSteps] = useState<number[]>([])
   const [scale, setScale] = useState<number>(1)
@@ -125,6 +131,10 @@ export function RecipeDetail({ recipe, favorite, onOpenChange, onToggleFavorite,
               >
                 <Heart aria-hidden="true" fill={favorite ? 'currentColor' : 'none'} />
                 {favorite ? '已收藏这道菜谱' : '收藏这道菜谱'}
+              </button>
+              <button type="button" className="detail-action detail-checkin-button" onClick={onOpenCheckin}>
+                <CalendarCheck2 aria-hidden="true" />
+                {cookingLogs.length > 0 ? `打卡 · 已做 ${cookingLogs.length} 次` : '打卡记录'}
               </button>
               <button type="button" className="detail-action" onClick={onEdit}>
                 <Pencil aria-hidden="true" />编辑
@@ -238,6 +248,29 @@ export function RecipeDetail({ recipe, favorite, onOpenChange, onToggleFavorite,
             </ol>
           </section>
         </div>
+
+        {cookingLogs.length > 0 && (
+          <section className="recipe-checkins" aria-labelledby="recipe-checkins-title">
+            <div className="recipe-checkins__heading">
+              <h3 id="recipe-checkins-title"><CalendarCheck2 aria-hidden="true" />我的下厨记录<small>{cookingLogs.length} 次</small></h3>
+              <button type="button" onClick={onOpenCheckin}>再记一次</button>
+            </div>
+            <ul>
+              {cookingLogs.slice(0, 5).map((log) => (
+                <li key={log.id}>
+                  <div className="recipe-checkins__meta">
+                    <span>{formatLogDateLabel(log.date)}</span>
+                    <CheckinStars rating={log.rating} />
+                    <button type="button" onClick={() => onEditCheckin(log)} aria-label={`编辑 ${log.date} 的打卡记录`}>
+                      <Pencil aria-hidden="true" />编辑
+                    </button>
+                  </div>
+                  {log.note && <p>{log.note}</p>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {recipe.tips.length > 0 && (
           <section className="tips-section" aria-labelledby="tips-title">

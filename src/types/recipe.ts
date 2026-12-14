@@ -41,6 +41,23 @@ export interface Recipe {
   builtIn?: boolean
 }
 
+export interface CookingLog {
+  id: string
+  recipeId: string
+  recipeTitle: string
+  date: string
+  rating?: number
+  note: string
+  createdAt: string
+  updatedAt?: string
+}
+
+export interface CookingLogInput {
+  date: string
+  rating?: number
+  note: string
+}
+
 export interface RecipeFormValues {
   title: string
   category: RecipeCategory

@@ -1,4 +1,5 @@
-import { RECIPE_CATEGORIES, type Recipe, type RecipeCategory } from '@/types/recipe'
+import { normalizeCookingLog } from '@/lib/checkins'
+import { RECIPE_CATEGORIES, type CookingLog, type Recipe, type RecipeCategory } from '@/types/recipe'
 
 export const BACKUP_APP_ID = 'yunqi-recipes'
 
@@ -9,6 +10,7 @@ export interface RecipeBackup {
   customRecipes: Recipe[]
   favoriteIds: string[]
   deletedBuiltInIds: string[]
+  cookingLogs?: CookingLog[]
 }
 
 const DIFFICULTIES: Recipe['difficulty'][] = ['新手友好', '简单易做', '需要练习']
@@ -81,6 +83,7 @@ export function createBackup(
   customRecipes: Recipe[],
   favoriteIds: string[],
   deletedBuiltInIds: string[],
+  cookingLogs: CookingLog[] = [],
 ): RecipeBackup {
   return {
     app: BACKUP_APP_ID,
@@ -89,6 +92,7 @@ export function createBackup(
     customRecipes,
     favoriteIds,
     deletedBuiltInIds,
+    cookingLogs,
   }
 }
 
@@ -124,6 +128,15 @@ export function parseBackup(raw: string): RecipeBackup {
   if (!isStringArray(candidate.favoriteIds)) {
     throw new Error('备份文件中的收藏数据格式不正确')
   }
+  if (candidate.cookingLogs !== undefined && !Array.isArray(candidate.cookingLogs)) {
+    throw new Error('备份文件中的打卡记录格式不正确')
+  }
+
+  const rawLogs = candidate.cookingLogs ?? []
+  const normalizedLogs = rawLogs.map(normalizeCookingLog)
+  if (normalizedLogs.some((log) => log === null)) {
+    throw new Error('备份文件中的打卡记录格式不正确')
+  }
 
   const dedupedRecipes = Array.from(
     new Map(candidate.customRecipes.map((recipe) => [recipe.id, recipe])).values(),
@@ -132,6 +145,9 @@ export function parseBackup(raw: string): RecipeBackup {
   const dedupedDeleted = isStringArray(candidate.deletedBuiltInIds)
     ? Array.from(new Set(candidate.deletedBuiltInIds))
     : []
+  const dedupedLogs = Array.from(
+    new Map((normalizedLogs as CookingLog[]).map((log) => [log.id, log])).values(),
+  )
 
   return {
     app: BACKUP_APP_ID,
@@ -140,5 +156,6 @@ export function parseBackup(raw: string): RecipeBackup {
     customRecipes: dedupedRecipes,
     favoriteIds: dedupedFavorites,
     deletedBuiltInIds: dedupedDeleted,
+    cookingLogs: dedupedLogs,
   }
 }

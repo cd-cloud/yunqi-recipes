@@ -2346,6 +2346,539 @@ main {
   }
 }
 
+.recipe-card__cooked {
+  position: absolute;
+  bottom: 12px;
+  left: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  color: var(--pine-800);
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 999px;
+  background: oklch(0.985 0.006 120 / 0.92);
+  box-shadow: 0 2px 8px oklch(0.25 0.035 165 / 0.1);
+  pointer-events: none;
+}
+
+.recipe-card__cooked svg {
+  width: 13px;
+  height: 13px;
+}
+
+.checkin-nav {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--divider);
+}
+
+.checkin-nav__button {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  color: var(--pine-800);
+  font-weight: 600;
+  text-align: left;
+  border: 1px solid var(--divider);
+  border-radius: 12px;
+  background: var(--paper);
+  transition: transform 140ms ease-out, background 140ms ease-out;
+}
+
+.checkin-nav__button:hover {
+  background: var(--sage-100);
+  transform: translateX(2px);
+}
+
+.checkin-nav__button.is-active {
+  color: var(--paper);
+  border-color: var(--pine-800);
+  background: var(--pine-800);
+}
+
+.checkin-nav__button svg {
+  width: 19px;
+}
+
+.checkin-nav__button small {
+  min-width: 22px;
+  font-size: 12px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.detail-checkin-button {
+  color: var(--pine-800);
+  font-weight: 600;
+  border-color: var(--sage-400);
+  background: var(--sage-100);
+}
+
+.detail-checkin-button:hover {
+  background: var(--sage-200);
+}
+
+.checkin-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.checkin-stars svg {
+  width: 14px;
+  height: 14px;
+}
+
+.checkin-stars svg.is-filled {
+  color: var(--terracotta);
+}
+
+.checkin-stars svg.is-empty {
+  color: var(--divider);
+}
+
+.recipe-checkins {
+  margin: 0 48px 32px;
+  padding: 22px 26px;
+  border: 1px solid var(--divider);
+  border-radius: 16px;
+  background: var(--surface-card);
+}
+
+.recipe-checkins__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.recipe-checkins__heading h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 21px;
+}
+
+.recipe-checkins__heading h3 svg {
+  width: 19px;
+  color: var(--pine-700);
+}
+
+.recipe-checkins__heading h3 small {
+  color: var(--text-secondary);
+  font-family: "PingFang SC", "Hiragino Sans GB", sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.recipe-checkins__heading > button {
+  min-height: 36px;
+  padding: 4px 12px;
+  color: var(--pine-800);
+  font-size: 13px;
+  border: 1px solid var(--divider);
+  border-radius: 999px;
+  background: var(--sage-50);
+}
+
+.recipe-checkins__heading > button:hover {
+  background: var(--sage-100);
+}
+
+.recipe-checkins ul {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recipe-checkins li {
+  padding-top: 12px;
+  border-top: 1px dashed var(--divider);
+}
+
+.recipe-checkins li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.recipe-checkins__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.recipe-checkins__meta > button {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 2px 8px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+}
+
+.recipe-checkins__meta > button:hover {
+  color: var(--pine-800);
+  background: var(--sage-100);
+}
+
+.recipe-checkins__meta > button svg {
+  width: 13px;
+}
+
+.recipe-checkins li > p {
+  margin: 6px 0 0;
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.checkin-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+  padding: 18px 22px;
+  border: 1px solid var(--divider);
+  border-radius: 16px;
+  background: var(--paper);
+}
+
+.checkin-summary__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.checkin-summary__stats span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.checkin-summary__stats strong {
+  color: var(--pine-800);
+  font-family: "Songti SC", "STSong", serif;
+  font-size: 26px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.button--compact {
+  min-height: 40px;
+  padding: 8px 16px;
+  font-size: 14px;
+}
+
+.button--compact svg {
+  width: 16px;
+}
+
+.checkin-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.checkin-day__label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: var(--pine-800);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.checkin-day__label svg {
+  width: 18px;
+  color: var(--terracotta);
+}
+
+.checkin-day__items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checkin-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px;
+  border: 1px solid var(--divider);
+  border-radius: 14px;
+  background: var(--surface-card);
+}
+
+.checkin-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.checkin-card__title {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+  border: 0;
+  background: transparent;
+}
+
+.checkin-card__title:hover {
+  color: var(--pine-700);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.checkin-card__title svg {
+  width: 15px;
+  flex: 0 0 auto;
+}
+
+.checkin-card__title.is-missing {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.checkin-card__title.is-missing small {
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.checkin-card__actions {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.checkin-card__edit {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  color: var(--text-secondary);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.checkin-card__edit:hover {
+  color: var(--pine-800);
+  background: var(--sage-100);
+}
+
+.checkin-card__edit svg {
+  width: 15px;
+}
+
+.checkin-card__note {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.checkin-dialog {
+  max-width: 500px !important;
+}
+
+.checkin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.checkin-form .form-field {
+  position: relative;
+}
+
+.checkin-form__label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.checkin-form__recipe-name {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  padding: 10px 14px;
+  color: var(--pine-800);
+  font-weight: 600;
+  border: 1px solid var(--divider);
+  border-radius: 10px;
+  background: var(--sage-50);
+}
+
+.checkin-rating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.checkin-rating__stars {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.checkin-rating__stars button {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  padding: 0;
+  color: var(--sage-400);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  transition: transform 120ms ease-out;
+}
+
+.checkin-rating__stars button:hover {
+  background: var(--terracotta-soft);
+  transform: scale(1.08);
+}
+
+.checkin-rating__stars button.is-active {
+  color: var(--terracotta);
+}
+
+.checkin-rating__stars svg {
+  width: 24px;
+  height: 24px;
+}
+
+.checkin-rating small {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.checkin-form textarea {
+  padding-bottom: 28px;
+}
+
+.checkin-form__counter {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  pointer-events: none;
+}
+
+.confirm-dialog__actions.has-delete {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.checkin-delete-button {
+  margin-right: auto;
+  color: oklch(0.48 0.16 28) !important;
+}
+
+.checkin-delete-button svg {
+  width: 16px;
+}
+
+.checkin-delete-button:hover {
+  background: oklch(0.96 0.02 28) !important;
+}
+
+@media (max-width: 1023px) {
+  .recipe-checkins {
+    margin: 0 34px 28px;
+  }
+}
+
+@media (max-width: 767px) {
+  .checkin-nav {
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+
+  .checkin-nav__button {
+    display: flex;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .checkin-nav__button small {
+    min-width: 0;
+    margin-left: 4px;
+  }
+
+  .recipe-checkins {
+    margin: 0 24px 24px;
+    padding: 18px 20px;
+  }
+
+  .checkin-summary {
+    padding: 16px 18px;
+  }
+
+  .checkin-summary__stats {
+    gap: 10px 18px;
+  }
+
+  .checkin-summary__stats strong {
+    font-size: 22px;
+  }
+
+  .checkin-card__top {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .checkin-card__actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
