@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import { ArrowDownWideNarrow, Heart, Plus, SearchX } from 'lucide-react'
+import { ArrowDownWideNarrow, Heart, Plus, SearchX, Timer, X } from 'lucide-react'
 import { Toaster, toast } from 'sonner'
 import { CategorySidebar, type CategorySelection } from '@/components/recipes/CategorySidebar'
 import { ConfirmDialog } from '@/components/recipes/ConfirmDialog'
@@ -11,7 +11,9 @@ import { RecipeCard } from '@/components/recipes/RecipeCard'
 import { RecipeDetail } from '@/components/recipes/RecipeDetail'
 import { RecipeFormDialog } from '@/components/recipes/RecipeFormDialog'
 import { SiteHeader } from '@/components/recipes/SiteHeader'
+import { formatRemainingClock, useCookingTimers } from '@/hooks/use-cooking-timers'
 import { useRecipes } from '@/hooks/use-recipes'
+import { formatLocalDate } from '@/lib/checkins'
 import { parseBackup, type RecipeBackup } from '@/lib/backup'
 import type { CookingLog, CookingLogInput, Recipe } from '@/types/recipe'
 import '../App.css'
@@ -39,6 +41,7 @@ export default function Home() {
     importBackup,
     restoreBuiltInRecipes,
   } = useRecipes()
+  const { timers, toggleTimer, removeTimer } = useCookingTimers()
 
   const [selection, setSelection] = useState<CategorySelection>({ category: '全部菜谱' })
   const [showCheckins, setShowCheckins] = useState(false)
@@ -144,6 +147,27 @@ export default function Home() {
     setEditingLog(log)
     setCheckinRecipeId(log.recipeId)
     setCheckinOpen(true)
+  }
+
+  const openSmartCheckin = (recipe: Recipe) => {
+    const today = formatLocalDate()
+    const todaysLog = cookingLogs.find((log) => log.recipeId === recipe.id && log.date === today)
+    if (todaysLog) {
+      openEditCheckin(todaysLog)
+    } else {
+      openAddCheckin(recipe.id)
+    }
+  }
+
+  const handleSwitchToNewLog = () => {
+    const recipeId = editingLog?.recipeId ?? checkinRecipeId
+    setEditingLog(undefined)
+    setCheckinRecipeId(recipeId)
+  }
+
+  const handleToggleTimerForSelected = (stepIndex: number, seconds: number) => {
+    if (!selectedRecipe) return
+    toggleTimer(selectedRecipe.id, selectedRecipe.title, stepIndex, seconds)
   }
 
   const handleSaveCheckin = (recipeId: string, input: CookingLogInput) => {
@@ -341,14 +365,34 @@ export default function Home() {
         <span>菜谱与打卡记录保存在当前浏览器，可通过右上角「备份」导出存档</span>
       </footer>
 
+      {!selectedRecipe && timers.length > 0 && (
+        <div className="global-timer-dock" aria-label="进行中的计时器">
+          {timers.map((timer) => (
+            <div key={timer.key} className={`global-timer-chip ${timer.finished ? 'is-finished' : timer.running ? '' : 'is-paused'}`}>
+              <button type="button" onClick={() => openRecipe(timer.recipeId)} title={`打开《${timer.recipeTitle}》`}>
+                <Timer aria-hidden="true" />
+                <span>{timer.recipeTitle.slice(0, 6)} · 第{timer.stepIndex + 1}步 {timer.finished ? '时间到！' : formatRemainingClock(timer.remainingMs)}</span>
+              </button>
+              <button type="button" className="global-timer-chip__close" onClick={() => removeTimer(timer.key)} aria-label="关闭计时器">
+                <X aria-hidden="true" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
       <RecipeDetail
         key={selectedRecipe?.id ?? 'closed'}
         recipe={selectedRecipe}
         favorite={selectedRecipe ? favoriteIds.includes(selectedRecipe.id) : false}
         cookingLogs={selectedRecipeLogs}
+        timers={timers}
+        onToggleTimer={handleToggleTimerForSelected}
+        onRemoveTimer={removeTimer}
+        onOpenRecipeById={openRecipe}
         onOpenChange={(open) => { if (!open) closeRecipe() }}
         onToggleFavorite={() => { if (selectedRecipe) toggleFavorite(selectedRecipe.id) }}
-        onOpenCheckin={() => { if (selectedRecipe) openAddCheckin(selectedRecipe.id) }}
+        onOpenCheckin={() => { if (selectedRecipe) openSmartCheckin(selectedRecipe) }}
         onEditCheckin={openEditCheckin}
         onEdit={() => { if (selectedRecipe) handleStartEdit(selectedRecipe) }}
         onDelete={() => { if (selectedRecipe) setDeleteTarget(selectedRecipe) }}
@@ -365,6 +409,7 @@ export default function Home() {
         }}
         onSave={handleSaveCheckin}
         onDelete={handleDeleteCheckin}
+        onSwitchToNew={editingLog ? handleSwitchToNewLog : undefined}
       />
       <RecipeFormDialog
         open={addOpen || Boolean(editingRecipe)}
